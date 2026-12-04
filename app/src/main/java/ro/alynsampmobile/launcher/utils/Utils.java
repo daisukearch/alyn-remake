@@ -45,6 +45,11 @@ import ro.alynsampmobile.launcher.ui.fragment.SupportPageFragment;
 
 @Obfuscate
 public class Utils {
+    // ===== SERVER SENDIRI (GANTI 3 NILAI INI) =====
+    public static final String OWN_SERVER_HOST = "127.0.0.1";   // IP / domain server SA-MP kamu
+    public static final String OWN_SERVER_PORT = "7777";        // port server
+    // ===============================================
+
     public static String copyright = "Copyright © Alyn_SAMPMOBILE";
     public static String web = "https://huggingface.co/datasets/Kompres/alyn-game-data/raw/main/";
     public static String github = "https://github.com/Fiki-io/alyn-remake";
@@ -69,6 +74,7 @@ public class Utils {
     public static GPUType GPU_TYPE = GPUType.NONE;
 
     public static boolean appStatus() {
+        if (true) return true; // mode server sendiri: tidak memakai status/kill-switch dari server luar
         ExecutorService executor = Executors.newSingleThreadExecutor();
         Future<Boolean> future = executor.submit(() -> {
             try {
@@ -525,6 +531,7 @@ public class Utils {
     }
 
     public static boolean isServerBanned(String host, String port) {
+        if (true) return false; // mode server sendiri: tidak memakai banned.json dari server luar
         String address;
         if (isHostIP(host)) {
             address = getHostIP(host) + ":" + port;
