@@ -3,12 +3,30 @@ name: Build APK
 on:
   workflow_dispatch:   # jalankan manual dari tab Actions
 
+permissions:
+  contents: write      # dibutuhkan untuk menyimpan hasil patch.zip ke repo
+
 jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
+
+      # Jika ada patch.zip di folder utama repo: terapkan, hapus, lalu simpan (commit) ke repo.
+      - name: Terapkan patch.zip (jika ada)
+        run: |
+          if [ -f patch.zip ]; then
+            unzip -o patch.zip
+            rm patch.zip
+            git config user.name "github-actions"
+            git config user.email "github-actions@users.noreply.github.com"
+            git add -A
+            git commit -m "Terapkan patch tampilan REDOVA"
+            git push
+          else
+            echo "Tidak ada patch.zip, langsung build."
+          fi
 
       - uses: actions/setup-java@v5
         with:
