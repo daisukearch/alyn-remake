@@ -1,6 +1,9 @@
 package ro.alynsampmobile.launcher;
 
 import android.Manifest;
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
@@ -10,12 +13,16 @@ import android.opengl.GLSurfaceView;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
 import android.os.StrictMode;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.View;
+import android.view.animation.DecelerateInterpolator;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -24,6 +31,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.applovin.sdk.AppLovinSdk;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.progressindicator.CircularProgressIndicator;
 import com.google.android.material.textview.MaterialTextView;
 import com.joom.paranoid.Obfuscate;
 
@@ -71,6 +79,8 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_splash);
+        RedovaUi.immersive(this);
+        initStages();
 
         getExternalFilesDir(null);
         getObbDir();
@@ -96,8 +106,6 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
         glSurfaceView = findViewById(R.id.surface);
         glSurfaceView.setRenderer(this);
 
-        Toast.makeText(this, "Alyn SA-MP Mobile v" + BuildConfig.VERSION_NAME, Toast.LENGTH_SHORT).show();
-
         if (EasyPermissions.hasPermissions(this, permissions)) {
             startApp();
         } else {
@@ -108,6 +116,9 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (ringAnim != null) {
+            ringAnim.cancel();
+        }
         if (mService != null) {
             unbindService(mConnection);
         }
@@ -140,32 +151,14 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
 
     private void startApp() {
         if (!Utils.isOnline(this)) {
-            // dialog
             new AlertDialog.Builder(this)
-                    .setTitle("No internet connection!")
-                    .setMessage("Please connect to the internet and try again.")
-                    .setPositiveButton("Retry", (dialog, which) -> {
+                    .setTitle("Tidak ada koneksi internet")
+                    .setMessage("Sambungkan ke internet untuk memeriksa data game, atau lanjut tanpa pemeriksaan.")
+                    .setPositiveButton("Coba lagi", (dialog, which) -> {
                         dialog.dismiss();
                         startApp();
-                    }).setNegativeButton("Offline Mode", (dialog, which) -> {
-                        AlertDialog alertDialog = new AlertDialog.Builder(this)
-                                .setTitle(R.string.offline_mode)
-                                .setMessage("Are you sure you want to start the game in offline mode?")
-                                .setPositiveButton("Yes", (dialog2, which2) -> {
-                                    getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putBoolean("offline_mode", true).apply();
-                                    // start game
-                                    try {
-                                        Intent intent = new Intent(this, ro.alynsampmobile.game.SAMP.class);
-                                        intent.putExtra("extra_check", "alynsampmobile1337");
-                                        startActivity(intent);
-                                    } catch (Exception e) {
-                                        e.printStackTrace();
-                                    }
-                                })
-                                .setNegativeButton("No", null)
-                                .create();
-                        alertDialog.show();
-                    }).setCancelable(false).show();
+                    }).setNegativeButton("Lanjut", (dialog, which) -> startMain())
+                    .setCancelable(false).show();
             return;
         }
 
@@ -181,9 +174,87 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
     }
 
     private void startMain() {
+        ready = true;
+        maybeFinish();
+    }
+
+    // ===== Loading 1 -> Loading 2 (tampilan REDOVA) =====
+    private View stageOne;
+    private View stageTwo;
+    private CircularProgressIndicator ring;
+    private TextView ringPercent;
+    private ValueAnimator ringAnim;
+    private boolean stageTwoShown = false;
+    private boolean ready = false;
+    private boolean leaving = false;
+    private long stageTwoAt = 0;
+
+    private void initStages() {
+        stageOne = findViewById(R.id.stage_one);
+        stageTwo = findViewById(R.id.stage_two);
+        ring = findViewById(R.id.loading_ring);
+        ringPercent = findViewById(R.id.loading_percent);
+        new Handler(Looper.getMainLooper()).postDelayed(this::showStageTwo, 1500);
+    }
+
+    private void showStageTwo() {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
+        stageTwo.setAlpha(0f);
+        stageTwo.setVisibility(View.VISIBLE);
+        stageTwo.animate().alpha(1f).setDuration(350).withEndAction(() -> stageOne.setVisibility(View.GONE)).start();
+        stageTwoShown = true;
+        stageTwoAt = SystemClock.elapsedRealtime();
+        setRing(1);
+
+        ringAnim = ValueAnimator.ofInt(1, 92);
+        ringAnim.setDuration(9000);
+        ringAnim.setInterpolator(new DecelerateInterpolator(1.4f));
+        ringAnim.addUpdateListener(a -> setRing((Integer) a.getAnimatedValue()));
+        ringAnim.start();
+        maybeFinish();
+    }
+
+    private void setRing(int value) {
+        if (value < 1) {
+            value = 1;
+        }
+        if (value > 100) {
+            value = 100;
+        }
+        ring.setProgress(value);
+        ringPercent.setText(value + "%");
+    }
+
+    private void maybeFinish() {
+        if (!ready || !stageTwoShown || leaving) {
+            return;
+        }
+        leaving = true;
+        int from = 1;
+        if (ringAnim != null) {
+            from = (Integer) ringAnim.getAnimatedValue();
+            ringAnim.cancel();
+        }
+        long since = SystemClock.elapsedRealtime() - stageTwoAt;
+        long duration = Math.max(600L, 2200L - since);
+        ValueAnimator finish = ValueAnimator.ofInt(from, 100);
+        finish.setDuration(duration);
+        finish.addUpdateListener(a -> setRing((Integer) a.getAnimatedValue()));
+        finish.addListener(new AnimatorListenerAdapter() {
+            @Override
+            public void onAnimationEnd(Animator animation) {
+                launchLobby();
+            }
+        });
+        finish.start();
+    }
+
+    private void launchLobby() {
         if (!isFinishing()) {
             try {
-                Intent intent = new Intent(SplashActivity.this, MainActivity.class);
+                Intent intent = new Intent(SplashActivity.this, LobbyActivity.class);
                 intent.putExtra("extra_check", "alynsampmobile1337");
                 startActivity(intent);
                 finish();
@@ -286,26 +357,10 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
                     Utils.showAppStatusWarning(SplashActivity.this);
                 }
 
-                if (gameStatus == UpdateActivity.GameStatus.GameFilesUpdateRequired) {
-                    try {
-                        new AlertDialog.Builder(SplashActivity.this)
-                                .setTitle("Game Data:")
-                                .setMessage("Data game GTA SA perlu diunduh/diperbarui agar game berjalan normal. Unduh data game sekarang?")
-                                .setPositiveButton("Unduh Data", (dialog, which) -> {
-                                    Intent intent = new Intent(SplashActivity.this, UpdateActivity.class);
-                                    intent.putExtra("mode", UpdateActivity.UpdateMode.GameUpdate.name());
-                                    startActivity(intent);
-                                    finish();
-                                }).setNegativeButton("Lewati (Masuk Menu)", (dialog, which) -> {
-                                    startMain();
-                                }).setCancelable(false).show();
-                    } catch (Exception e) {
-                        e.printStackTrace();
-                        startMain();
-                    }
-                } else {
-                    startMain();
-                }
+                getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit()
+                        .putBoolean("game_files_required", gameStatus == UpdateActivity.GameStatus.GameFilesUpdateRequired)
+                        .apply();
+                startMain();
             }
         }
     }
@@ -320,7 +375,7 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
 
     public void quitApp() {
         if ((System.currentTimeMillis() - quit_time) > 2000) {
-            Toast.makeText(this, "Press again to quit.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Tekan sekali lagi untuk keluar.", Toast.LENGTH_LONG).show();
             quit_time = System.currentTimeMillis();
         } else {
             finish();

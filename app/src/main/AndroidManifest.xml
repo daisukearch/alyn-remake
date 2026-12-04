@@ -76,12 +76,14 @@
 
         <activity
             android:name="ro.alynsampmobile.launcher.UpdateActivity"
-            android:screenOrientation="portrait" />
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
+            android:screenOrientation="sensorLandscape" />
 
         <activity
             android:name="ro.alynsampmobile.launcher.SplashActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
             android:exported="true"
-            android:screenOrientation="portrait">
+            android:screenOrientation="sensorLandscape">
 
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -89,6 +91,24 @@
             </intent-filter>
 
         </activity>
+
+        <activity
+            android:name="ro.alynsampmobile.launcher.LobbyActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape" />
+
+        <activity
+            android:name="ro.alynsampmobile.launcher.ServerSelectActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape" />
+
+        <activity
+            android:name="ro.alynsampmobile.launcher.LoadingActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden|screenLayout"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape" />
 
         <activity
             android:name="ro.alynsampmobile.game.SAMP"

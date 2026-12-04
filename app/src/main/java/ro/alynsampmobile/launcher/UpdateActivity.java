@@ -98,9 +98,12 @@ public class UpdateActivity extends AppCompatActivity {
                 case 2:
                     Log.i("UpdateActivity", "UpdateService.FINISH_UPDATE_GAME");
                     resetProgress(true, 100, 100);
-                    ((MaterialTextView) findViewById(R.id.update_state)).setText("Updating...");
+                    ((MaterialTextView) findViewById(R.id.update_state)).setText("Pembaruan selesai");
                     if (msg.getData().getBoolean(NotificationCompat.CATEGORY_STATUS, false)) {
-                        startActivity(new Intent(UpdateActivity.this, SplashActivity.class));
+                        getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putBoolean("game_files_required", false).apply();
+                        Intent loadingIntent = new Intent(UpdateActivity.this, LoadingActivity.class);
+                        loadingIntent.putExtra("extra_check", "alynsampmobile1337");
+                        startActivity(loadingIntent);
                         finish();
                     } else {
                         Log.e("UpdateActivity", "Error update game");
@@ -127,7 +130,7 @@ public class UpdateActivity extends AppCompatActivity {
                                 break;
                             case CheckUpdate:
                             case DownloadGame:
-                                ((MaterialTextView) findViewById(R.id.update_state)).setText("Updating game...");
+                                ((MaterialTextView) findViewById(R.id.update_state)).setText("Memperbarui game");
                                 if (msg.getData().getBoolean("withProgress", false)) {
                                     long total = msg.getData().getLong("total", 0);
                                     long current = msg.getData().getLong("current", 0);
@@ -136,12 +139,14 @@ public class UpdateActivity extends AppCompatActivity {
                                     progressBar.setMax((int) (total / 1000));
                                     progressBar.setProgress((int) (current / 1000));
                                     ((MaterialTextView) findViewById(R.id.progress)).setText((((long) 100) * current) / (total + 1) + "%");
+                                    ((android.widget.TextView) findViewById(R.id.tv_count)).setText("Mengunduh: " + ((100L * current) / (total + 1)) + "%");
+                                    ((android.widget.TextView) findViewById(R.id.tv_bytes)).setText(RedovaUi.mb(current) + " dari " + RedovaUi.mb(total));
                                     ((MaterialTextView) findViewById(R.id.filename)).setText("");
                                     ((MaterialTextView) findViewById(R.id.size)).setText("");
                                 }
                                 break;
                             case DownloadGameFiles:
-                                ((MaterialTextView) findViewById(R.id.update_state)).setText("Updating game files...");
+                                ((MaterialTextView) findViewById(R.id.update_state)).setText("Memperbarui file");
                                 if (msg.getData().getBoolean("withProgress", false)) {
                                     long total = msg.getData().getLong("total", 0);
                                     long current = msg.getData().getLong("current", 0);
@@ -154,8 +159,11 @@ public class UpdateActivity extends AppCompatActivity {
                                     progressBar.setMax((int) (total / 1000));
                                     progressBar.setProgress((int) (current / 1000));
                                     ((MaterialTextView) findViewById(R.id.progress)).setText((((long) 100) * current) / (total + 1) + "%");
+                                    ((android.widget.TextView) findViewById(R.id.tv_count)).setText("Mengunduh: " + ((100L * current) / (total + 1)) + "%");
+                                    ((android.widget.TextView) findViewById(R.id.tv_bytes)).setText(RedovaUi.mb(current) + " dari " + RedovaUi.mb(total));
                                     ((MaterialTextView) findViewById(R.id.filename)).setText(filename);
                                     ((MaterialTextView) findViewById(R.id.size)).setText(Utils.convertBytesToString(current) + " / " + Utils.convertBytesToString(total));
+                                    ((android.widget.TextView) findViewById(R.id.tv_count)).setText("Mengunduh: " + currentfile + " dari " + totalfiles + " file (" + ((100L * current) / (total + 1)) + "%)");
 
                                     Log.i("UpdateActivity", '[' + filename + "] total = " + total + " | current = " + current + " + " + (((long) 100) * current) / (total + 1) + "%");
                                 }
@@ -167,8 +175,8 @@ public class UpdateActivity extends AppCompatActivity {
                     Log.e("UpdateActivity", "UpdateActivity -> UpdateService.UPDATE_STATUS_ERROR");
                     try {
                         new AlertDialog.Builder(UpdateActivity.this)
-                                .setTitle("Update:")
-                                .setMessage("Failed to download the update!")
+                                .setTitle("Pembaruan:")
+                                .setMessage("Gagal mengunduh pembaruan!")
                                 .setPositiveButton("Ok", (dialog, which) -> {
                                     startActivity(new Intent(UpdateActivity.this, SplashActivity.class));
                                     finish();
@@ -191,10 +199,11 @@ public class UpdateActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         requestWindowFeature(1);
         setContentView(R.layout.activity_update);
+        RedovaUi.immersive(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
         resetProgress(false, 0, 0);
-        ((MaterialTextView) findViewById(R.id.update_state)).setText("Preparing...");
+        ((MaterialTextView) findViewById(R.id.update_state)).setText("Menyiapkan...");
 
         ((MaterialTextView) findViewById(R.id.ahahaha)).setText(Utils.copyright);
 
@@ -234,7 +243,7 @@ public class UpdateActivity extends AppCompatActivity {
 
     public void quitApp() {
         if ((System.currentTimeMillis() - quit_time) > 2000) {
-            Toast.makeText(this, "Press again to quit.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Tekan sekali lagi untuk keluar.", Toast.LENGTH_LONG).show();
             quit_time = System.currentTimeMillis();
         } else {
             finish();
