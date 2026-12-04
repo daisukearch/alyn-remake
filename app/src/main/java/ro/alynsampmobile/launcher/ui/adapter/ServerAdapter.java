@@ -222,7 +222,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
             File serversFile = new File(activity.getExternalFilesDir(null), "servers.json");
             String jsonString;
             if (is_hosted) {
-                jsonString = Utils.getStringOutputByURL(Utils.hostedServersFileStr);
+                jsonString = "{\"servers\":[{\"host\":\"" + Utils.OWN_SERVER_HOST + "\",\"port\":\"" + Utils.OWN_SERVER_PORT + "\"}]}";
             } else {
                 jsonString = Utils.readJSONFromFile(serversFile);
             }
