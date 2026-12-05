@@ -26,7 +26,7 @@ public final class RedovaUi {
     public static final String KEY_CHAR_DONE = "redova_char_done";
     public static final String KEY_COUNTRY = "redova_country";
     public static final String KEY_GAME_RUNNING = "game_running";
-    public static final String EXTRA_CHECK = "alynsampmobile1337";
+    public static final String EXTRA_CHECK = "redovaonline1337";
 
     private RedovaUi() {
     }
