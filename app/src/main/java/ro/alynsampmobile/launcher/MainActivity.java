@@ -1,346 +1,200 @@
 package ro.alynsampmobile.launcher;
 
+import android.content.Context;
 import android.content.SharedPreferences;
-import android.graphics.drawable.ColorDrawable;
+import android.graphics.Color;
+import android.graphics.Typeface;
 import android.os.Bundle;
-import android.os.Handler;
-import android.os.StrictMode;
-import android.preference.PreferenceManager;
-import android.util.Log;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
+import android.text.style.StyleSpan;
 import android.view.View;
-import android.view.animation.Animation;
-import android.view.animation.ScaleAnimation;
+import android.widget.AdapterView;
+import android.widget.ArrayAdapter;
 import android.widget.ImageView;
-import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.appcompat.app.AppCompatDelegate;
-import androidx.core.content.ContextCompat;
 
-import com.applovin.mediation.MaxAd;
-import com.applovin.mediation.MaxAdListener;
-import com.applovin.mediation.MaxAdViewAdListener;
-import com.applovin.mediation.MaxError;
-import com.applovin.mediation.ads.MaxInterstitialAd;
-import com.google.android.material.textview.MaterialTextView;
-import com.joom.paranoid.Obfuscate;
-
-import java.util.Objects;
-import java.util.concurrent.TimeUnit;
-
-import ro.alynsampmobile.launcher.ui.dialog.RateUsDialog;
-import ro.alynsampmobile.launcher.ui.fragment.InformationPageFragment;
-import ro.alynsampmobile.launcher.ui.fragment.ServersPageFragment;
-import ro.alynsampmobile.launcher.ui.fragment.SettingsPageFragment;
-import ro.alynsampmobile.launcher.ui.fragment.SupportPageFragment;
 import ro.alynsampmobile.launcher.utils.Utils;
 
-@Obfuscate
-public class MainActivity extends AppCompatActivity implements MaxAdListener, MaxAdViewAdListener {
-    private MaxInterstitialAd interstitialAd = null;
+public class MainActivity extends AppCompatActivity {
+    private static final String[] RESOLUTIONS = {
+            "1920 x 1080 (16:9)",
+            "1600 x 900 (16:9)",
+            "1280 x 720 (16:9)",
+            "Native (Layar Penuh)"
+    };
 
-    private int retryAttempt;
-    private int selectedTab = 1;
+    private SharedPreferences prefs;
+
+    private View navPengaturan, navSuara, navTentang;
+    private TextView tvNavPengaturan, tvNavSuara, tvNavTentang;
+    private View panelPengaturan, panelSuara, panelTentang;
+
+    private ImageView swWidescreen, swMusic, swMic;
+    private Spinner spResolution;
+
+    private boolean wideScreenEnabled = true;
+    private boolean musicEnabled = false;
+    private boolean micEnabled = true;
+    private int selectedResolutionIndex = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        StrictMode.setThreadPolicy(new StrictMode.ThreadPolicy.Builder().permitAll().build());
-        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES);
-
-        if (!getIntent().getStringExtra("extra_check").equals("alynsampmobile1337")) {
-            Log.e("MainActivity", "Not joined from launcher!");
+        super.onCreate(savedInstanceState);
+        if (!RedovaUi.EXTRA_CHECK.equals(getIntent().getStringExtra("extra_check"))) {
             finish();
             return;
         }
-
-        super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        RedovaUi.immersive(this);
 
-        try {
-            if (interstitialAd == null && !Utils.isTester(this)) {
-                createInterstitialAd();
+        prefs = getSharedPreferences(RedovaUi.PREFS, Context.MODE_PRIVATE);
+
+        navPengaturan = findViewById(R.id.nav_pengaturan);
+        navSuara = findViewById(R.id.nav_suara);
+        navTentang = findViewById(R.id.nav_tentang);
+        tvNavPengaturan = findViewById(R.id.tv_nav_pengaturan);
+        tvNavSuara = findViewById(R.id.tv_nav_suara);
+        tvNavTentang = findViewById(R.id.tv_nav_tentang);
+
+        panelPengaturan = findViewById(R.id.panel_pengaturan);
+        panelSuara = findViewById(R.id.panel_suara);
+        panelTentang = findViewById(R.id.panel_tentang);
+
+        swWidescreen = findViewById(R.id.sw_widescreen);
+        swMusic = findViewById(R.id.sw_music);
+        swMic = findViewById(R.id.sw_mic);
+        spResolution = findViewById(R.id.sp_resolution);
+
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.rd_res_spinner_item, RESOLUTIONS);
+        adapter.setDropDownViewResource(R.layout.rd_res_spinner_dropdown);
+        spResolution.setAdapter(adapter);
+        spResolution.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                selectedResolutionIndex = position;
             }
-        } catch (Exception e) {
-            Log.e("MainActivity", "Error creating interstitialAd: " + e.getMessage());
-        }
 
-        ((MaterialTextView) findViewById(R.id.ahahaha)).setText(Utils.copyright);
-
-        final LinearLayout homeLayout = findViewById(R.id.homeLayout);
-        final LinearLayout playLayout = findViewById(R.id.playLayout);
-        final LinearLayout settingsLayout = findViewById(R.id.settingsLayout);
-        final LinearLayout supportLayout = findViewById(R.id.supportLayout);
-
-        final ImageView homeImage = findViewById(R.id.homeImage);
-        final ImageView playImage = findViewById(R.id.playImage);
-        final ImageView settingsImage = findViewById(R.id.settingsImage);
-        final ImageView supportImage = findViewById(R.id.supportImage);
-
-        final TextView homeTxt = findViewById(R.id.homeTxt);
-        final TextView playTxt = findViewById(R.id.playTxt);
-        final TextView settingsTxt = findViewById(R.id.settingsTxt);
-        final TextView supportTxt = findViewById(R.id.supportTxt);
-
-        if (Utils.isTester(this)) {
-            new AlertDialog.Builder(this).setTitle("Tester")
-                    .setMessage("You are a tester! You have access to the latest features and updates.")
-                    .setPositiveButton("Ok", null).setCancelable(false).show();
-        }
-
-        // set home fragment by default
-        getSupportFragmentManager().beginTransaction()
-                .setReorderingAllowed(true)
-                .replace(R.id.fragmentContainer, InformationPageFragment.class, null)
-                .commit();
-
-
-        homeLayout.setOnClickListener(v -> {
-            // check if home is already selected or not.
-            if (selectedTab != 1) {
-                // set home fragment
-                getSupportFragmentManager().beginTransaction()
-                        .setReorderingAllowed(true)
-                        .replace(R.id.fragmentContainer, InformationPageFragment.class, null)
-                        .commit();
-
-                // unselect other tabs expect home tab
-                playTxt.setVisibility(View.GONE);
-                settingsTxt.setVisibility(View.GONE);
-                supportTxt.setVisibility(View.GONE);
-
-                playImage.setImageResource(R.drawable.play_icon);
-                settingsImage.setImageResource(R.drawable.settings_icon);
-                supportImage.setImageResource(R.drawable.support_icon);
-
-                playLayout.setBackgroundColor(ContextCompat.getColor(MainActivity.this, android.R.color.transparent));
-                settingsLayout.setBackgroundColor(ContextCompat.getColor(MainActivity.this, android.R.color.transparent));
-                supportLayout.setBackgroundColor(ContextCompat.getColor(MainActivity.this, android.R.color.transparent));
-
-                // select home tab
-                homeTxt.setVisibility(View.VISIBLE);
-                homeImage.setImageResource(R.drawable.home_selected_icon);
-                homeLayout.setBackgroundResource(R.drawable.round_back_navbg);
-
-                // create animation
-                ScaleAnimation scaleAnimation = new ScaleAnimation(0.8f, 1.0f, 1f, 1f, Animation.RELATIVE_TO_SELF, 0.0f, Animation.RELATIVE_TO_SELF, 0.0f);
-                scaleAnimation.setDuration(200);
-                scaleAnimation.setFillAfter(true);
-                homeLayout.startAnimation(scaleAnimation);
-
-                // set 1st tab as selected tab
-                selectedTab = 1;
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
             }
         });
 
-        playLayout.setOnClickListener(v -> {
-            // check if play tab is already selected or not.
-            if (selectedTab != 2) {
-                // set play fragment
-                getSupportFragmentManager().beginTransaction()
-                        .setReorderingAllowed(true)
-                        .replace(R.id.fragmentContainer, ServersPageFragment.class, null)
-                        .commit();
+        styleKomitmenText();
+        loadFromPrefs();
 
-                // unselect other tabs expect play tab
-                homeTxt.setVisibility(View.GONE);
-                settingsTxt.setVisibility(View.GONE);
-                supportTxt.setVisibility(View.GONE);
+        findViewById(R.id.btn_close).setOnClickListener(v -> finish());
+        findViewById(R.id.nav_beranda).setOnClickListener(v -> finish());
+        findViewById(R.id.nav_keluar).setOnClickListener(v -> finishAffinity());
 
-                homeImage.setImageResource(R.drawable.home_icon);
-                settingsImage.setImageResource(R.drawable.settings_icon);
-                supportImage.setImageResource(R.drawable.support_icon);
+        navPengaturan.setOnClickListener(v -> selectTab(0));
+        navSuara.setOnClickListener(v -> selectTab(1));
+        navTentang.setOnClickListener(v -> selectTab(2));
 
-                homeLayout.setBackgroundColor(ContextCompat.getColor(MainActivity.this, android.R.color.transparent));
-                settingsLayout.setBackgroundColor(ContextCompat.getColor(MainActivity.this, android.R.color.transparent));
-                supportLayout.setBackgroundColor(ContextCompat.getColor(MainActivity.this, android.R.color.transparent));
-
-                // select home tab
-                playTxt.setVisibility(View.VISIBLE);
-                playImage.setImageResource(R.drawable.play_selected_icon);
-                playLayout.setBackgroundResource(R.drawable.round_back_navbg);
-
-                // create animation
-                ScaleAnimation scaleAnimation = new ScaleAnimation(0.8f, 1.0f, 1f, 1f, Animation.RELATIVE_TO_SELF, 1.0f, Animation.RELATIVE_TO_SELF, 0.0f);
-                scaleAnimation.setDuration(200);
-                scaleAnimation.setFillAfter(true);
-                playLayout.startAnimation(scaleAnimation);
-
-                // set 2nd tab as selected tab
-                selectedTab = 2;
-
-            }
+        swWidescreen.setOnClickListener(v -> {
+            wideScreenEnabled = !wideScreenEnabled;
+            updateSwitches();
+        });
+        swMusic.setOnClickListener(v -> {
+            musicEnabled = !musicEnabled;
+            updateSwitches();
+        });
+        swMic.setOnClickListener(v -> {
+            micEnabled = !micEnabled;
+            updateSwitches();
         });
 
-        settingsLayout.setOnClickListener(v -> {
-            // check if settings tab is already selected or not.
-            if (selectedTab != 3) {
-                // set settings fragment
-                getSupportFragmentManager().beginTransaction()
-                        .setReorderingAllowed(true)
-                        .replace(R.id.fragmentContainer, SettingsPageFragment.class, null)
-                        .commit();
-
-                // unselect other tabs expect settings tab
-                homeTxt.setVisibility(View.GONE);
-                playTxt.setVisibility(View.GONE);
-                supportTxt.setVisibility(View.GONE);
-
-                homeImage.setImageResource(R.drawable.home_icon);
-                playImage.setImageResource(R.drawable.play_icon);
-                supportImage.setImageResource(R.drawable.support_icon);
-
-                homeLayout.setBackgroundColor(ContextCompat.getColor(MainActivity.this, android.R.color.transparent));
-                playLayout.setBackgroundColor(ContextCompat.getColor(MainActivity.this, android.R.color.transparent));
-                supportLayout.setBackgroundColor(ContextCompat.getColor(MainActivity.this, android.R.color.transparent));
-
-                // select home tab
-                settingsTxt.setVisibility(View.VISIBLE);
-                settingsImage.setImageResource(R.drawable.settings_selected_icon);
-                settingsLayout.setBackgroundResource(R.drawable.round_back_navbg);
-
-                // create animation
-                ScaleAnimation scaleAnimation = new ScaleAnimation(0.8f, 1.0f, 1f, 1f, Animation.RELATIVE_TO_SELF, 1.0f, Animation.RELATIVE_TO_SELF, 0.0f);
-                scaleAnimation.setDuration(200);
-                scaleAnimation.setFillAfter(true);
-                settingsLayout.startAnimation(scaleAnimation);
-
-                // set 3rd tab as selected tab
-                selectedTab = 3;
-
-                /*try {
-                    if (interstitialAd.isReady()) {
-                        interstitialAd.showAd();
-                    } else {
-                        Log.e("interstitialAd", "interstitialAd not ready!");
-                    }
-                } catch (Exception e) {
-                    Log.e("MainActivity", "Error showing interstitialAd: " + e.getMessage());
-                }*/
-            }
+        findViewById(R.id.btn_reset).setOnClickListener(v -> {
+            wideScreenEnabled = true;
+            musicEnabled = false;
+            micEnabled = true;
+            selectedResolutionIndex = 0;
+            spResolution.setSelection(0);
+            updateSwitches();
+            saveToPrefs();
+            Toast.makeText(this, "Pengaturan dikembalikan ke default", Toast.LENGTH_SHORT).show();
         });
 
-        supportLayout.setOnClickListener(v -> {
-            // check if support tab is already selected or not.
-            if (selectedTab != 4) {
-                // set support fragment
-                getSupportFragmentManager().beginTransaction()
-                        .setReorderingAllowed(true)
-                        .replace(R.id.fragmentContainer, SupportPageFragment.class, null)
-                        .commit();
-
-                // unselect other tabs expect support tab
-                homeTxt.setVisibility(View.GONE);
-                playTxt.setVisibility(View.GONE);
-                settingsTxt.setVisibility(View.GONE);
-
-                homeImage.setImageResource(R.drawable.home_icon);
-                playImage.setImageResource(R.drawable.play_icon);
-                settingsImage.setImageResource(R.drawable.settings_icon);
-
-                homeLayout.setBackgroundColor(ContextCompat.getColor(MainActivity.this, android.R.color.transparent));
-                playLayout.setBackgroundColor(ContextCompat.getColor(MainActivity.this, android.R.color.transparent));
-                settingsLayout.setBackgroundColor(ContextCompat.getColor(MainActivity.this, android.R.color.transparent));
-
-                // select home tab
-                supportTxt.setVisibility(View.VISIBLE);
-                supportImage.setImageResource(R.drawable.support_selected_icon);
-                supportLayout.setBackgroundResource(R.drawable.round_back_navbg);
-
-                // create animation
-                ScaleAnimation scaleAnimation = new ScaleAnimation(0.8f, 1.0f, 1f, 1f, Animation.RELATIVE_TO_SELF, 1.0f, Animation.RELATIVE_TO_SELF, 0.0f);
-                scaleAnimation.setDuration(200);
-                scaleAnimation.setFillAfter(true);
-                supportLayout.startAnimation(scaleAnimation);
-
-                // set 4th tab as selected tab
-                selectedTab = 4;
-            }
+        findViewById(R.id.btn_save).setOnClickListener(v -> {
+            saveToPrefs();
+            Toast.makeText(this, "Pengaturan berhasil disimpan", Toast.LENGTH_SHORT).show();
         });
-    }
 
-    void createInterstitialAd() {
-        interstitialAd = new MaxInterstitialAd("YOUR_AD_UNIT_ID", this);
-        interstitialAd.setListener(this);
-
-        // Load the first ad
-        interstitialAd.loadAd();
-    }
-
-    // MAX Ad Listener
-    @Override
-    public void onAdLoaded(final MaxAd maxAd) {
-        // Interstitial ad is ready to be shown. interstitialAd.isReady() will now return 'true'
-
-        // Reset retry attempt
-        retryAttempt = 0;
+        selectTab(0);
     }
 
     @Override
-    public void onAdLoadFailed(final String adUnitId, final MaxError error) {
-        // Interstitial ad failed to load
-        // AppLovin recommends that you retry with exponentially higher delays up to a maximum delay (in this case 64 seconds)
-
-        retryAttempt++;
-        long delayMillis = TimeUnit.SECONDS.toMillis((long) Math.pow(2, Math.min(6, retryAttempt)));
-
-        new Handler().postDelayed(() -> interstitialAd.loadAd(), delayMillis);
+    protected void onResume() {
+        super.onResume();
+        RedovaUi.immersive(this);
     }
 
     @Override
-    public void onAdDisplayFailed(final MaxAd maxAd, final MaxError error) {
-        // Interstitial ad failed to display. AppLovin recommends that you load the next ad.
-        interstitialAd.loadAd();
-    }
-
-    @Override
-    public void onAdDisplayed(final MaxAd maxAd) {
-    }
-
-    @Override
-    public void onAdClicked(final MaxAd maxAd) {
-    }
-
-    @Override
-    public void onAdHidden(final MaxAd maxAd) {
-        // Interstitial ad is hidden. Pre-load the next ad
-        interstitialAd.loadAd();
-    }
-
-    @Override
-    public void onAdExpanded(final MaxAd maxAd) {
-    }
-
-    @Override
-    public void onAdCollapsed(final MaxAd maxAd) {
-    }
-
-    @Override
-    public void onBackPressed() {
-        super.onBackPressed();
-        try {
-            if (interstitialAd.isReady()) {
-                interstitialAd.showAd();
-            } else {
-                Log.e("interstitialAd", "interstitialAd not ready!");
-            }
-        } catch (Exception e) {
-            Log.e("MainActivity", "Error showing interstitialAd: " + e.getMessage());
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) {
+            RedovaUi.immersive(this);
         }
-
-        quitApp();
     }
 
-    private long quit_time = 0;
+    private void selectTab(int tab) {
+        panelPengaturan.setVisibility(tab == 0 ? View.VISIBLE : View.GONE);
+        panelSuara.setVisibility(tab == 1 ? View.VISIBLE : View.GONE);
+        panelTentang.setVisibility(tab == 2 ? View.VISIBLE : View.GONE);
 
-    public void quitApp() {
-        if ((System.currentTimeMillis() - quit_time) > 2000) {
-            Toast.makeText(this, "Press again to quit.", Toast.LENGTH_LONG).show();
-            quit_time = System.currentTimeMillis();
-        } else {
-            finish();
+        navPengaturan.setBackgroundResource(tab == 0 ? R.drawable.rd_settings_nav_active : android.R.color.transparent);
+        navSuara.setBackgroundResource(tab == 1 ? R.drawable.rd_settings_nav_active : android.R.color.transparent);
+        navTentang.setBackgroundResource(tab == 2 ? R.drawable.rd_settings_nav_active : android.R.color.transparent);
+
+        tvNavPengaturan.setTypeface(null, tab == 0 ? Typeface.BOLD : Typeface.NORMAL);
+        tvNavSuara.setTypeface(null, tab == 1 ? Typeface.BOLD : Typeface.NORMAL);
+        tvNavTentang.setTypeface(null, tab == 2 ? Typeface.BOLD : Typeface.NORMAL);
+
+        tvNavPengaturan.setTextColor(tab == 0 ? Color.WHITE : 0xE6FFFFFF);
+        tvNavSuara.setTextColor(tab == 1 ? Color.WHITE : 0xE6FFFFFF);
+        tvNavTentang.setTextColor(tab == 2 ? Color.WHITE : 0xE6FFFFFF);
+    }
+
+    private void loadFromPrefs() {
+        wideScreenEnabled = prefs.getBoolean("fullscreen", true);
+        musicEnabled = prefs.getBoolean("game_music", false);
+        micEnabled = prefs.getBoolean("voice_chat", true);
+        selectedResolutionIndex = Math.max(0, Math.min(RESOLUTIONS.length - 1, prefs.getInt("screen_resolution_idx", 0)));
+        spResolution.setSelection(selectedResolutionIndex);
+        updateSwitches();
+    }
+
+    private void saveToPrefs() {
+        prefs.edit()
+                .putBoolean("fullscreen", wideScreenEnabled)
+                .putBoolean("game_music", musicEnabled)
+                .putBoolean("voice_chat", micEnabled)
+                .putInt("screen_resolution_idx", selectedResolutionIndex)
+                .putString("screen_resolution", RESOLUTIONS[selectedResolutionIndex])
+                .apply();
+        Utils.saveSettings(this);
+    }
+
+    private void updateSwitches() {
+        swWidescreen.setImageResource(wideScreenEnabled ? R.drawable.rd_purple_switch_on : R.drawable.rd_purple_switch_off);
+        swMusic.setImageResource(musicEnabled ? R.drawable.rd_purple_switch_on : R.drawable.rd_purple_switch_off);
+        swMic.setImageResource(micEnabled ? R.drawable.rd_purple_switch_on : R.drawable.rd_purple_switch_off);
+    }
+
+    private void styleKomitmenText() {
+        TextView tv = findViewById(R.id.tv_komitmen);
+        String full = "Mari bermain dengan jujur, sportif, dan saling menghormati agar REDOVA ONLINE menjadi tempat bermain yang aman dan nyaman.";
+        SpannableString ss = new SpannableString(full);
+        int idx = full.indexOf("REDOVA ONLINE");
+        if (idx >= 0) {
+            ss.setSpan(new ForegroundColorSpan(0xFF8A3FFC), idx, idx + "REDOVA ONLINE".length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            ss.setSpan(new StyleSpan(Typeface.BOLD), idx, idx + "REDOVA ONLINE".length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
+        tv.setText(ss);
     }
 }

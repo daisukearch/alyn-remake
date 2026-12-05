@@ -277,6 +277,7 @@ public class UpdateService extends Service {
 
     public void checkGameFilesUpdate(String list_url, String samp_list_url) throws Exception {
         Log.d("UpdateService", "checkGameFilesUpdate");
+        Utils.ensureGpuDetected(this);
 
         mUpdateFilesSizeTotal = 0;
 
@@ -295,19 +296,27 @@ public class UpdateService extends Service {
         for (FileData fileData : dataList) {
             File forCheck = new File(getExternalFilesDir(null), fileData.getPath());
 
+            if (!fileData.getGpu().equals("all")) {
+                boolean gpuMatch = (fileData.getGpu().equals("dxt") && Utils.GPU_TYPE == Utils.GPUType.DXT) ||
+                        (fileData.getGpu().equals("pvr") && Utils.GPU_TYPE == Utils.GPUType.PVR) ||
+                        (fileData.getGpu().equals("etc") && Utils.GPU_TYPE == Utils.GPUType.ETC);
+                if (!gpuMatch) {
+                    if (forCheck.exists()) {
+                        forCheck.delete();
+                    }
+                    File tempWrong = new File(forCheck.getAbsolutePath() + ".download");
+                    if (tempWrong.exists()) {
+                        tempWrong.delete();
+                    }
+                    continue;
+                }
+            }
+
             boolean modifyFiles = getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getBoolean("modify_files", false);
 
             // skip checking file size if not using modify_files
             if (modifyFiles ? forCheck.exists() : (forCheck.exists() && forCheck.length() == fileData.getSize())) {
                 continue; // The file exists and has the correct size; no need to update.
-            }
-
-            if (!fileData.getGpu().equals("all")) {
-                if ((fileData.getGpu().equals("dxt") && Utils.GPU_TYPE != Utils.GPUType.DXT) ||
-                        (fileData.getGpu().equals("pvr") && Utils.GPU_TYPE != Utils.GPUType.PVR) ||
-                        (fileData.getGpu().equals("etc") && Utils.GPU_TYPE != Utils.GPUType.ETC)) {
-                    continue; // GPU type doesn't match; skip this file.
-                }
             }
 
             System.out.println("Missing/Corrupted file: " + fileData.getPath() + " | " + fileData.getSize() + " bytes");

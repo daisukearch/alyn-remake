@@ -89,14 +89,7 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
         logcat = new Logcat(this);
         logcat.start();
 
-        try {
-            if (!Utils.isTester(this)) {
-                AppLovinSdk.getInstance(this).setMediationProvider("max");
-                AppLovinSdk.initializeSdk(this, configuration -> Log.i("AppLovinSdk", "initialized!"));
-            }
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        // Hindari network call sinkron di UI thread (penyebab ANR)
 
         ((MaterialTextView) findViewById(R.id.ahahaha)).setText(Utils.copyright);
 
@@ -261,25 +254,8 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
         String extensions = gl10.glGetString(gl10.GL_EXTENSIONS);
         Log.i("SplashActivity", "Extensions: " + extensions);
 
-        Utils.GPUType type;
-
-        if (extensions.contains("GL_IMG_texture_compression_pvrtc")) {
-            type = Utils.GPUType.PVR;
-        } else if (extensions.contains("GL_EXT_texture_compression_dxt1") || extensions.contains("GL_EXT_texture_compression_s3tc") || extensions.contains("GL_AMD_compressed_ATC_texture")) {
-            type = Utils.GPUType.DXT;
-        } else {
-            type = Utils.GPUType.ETC;
-        }
-
-        /*if (extensions.contains("pvr")) {
-            type = Utils.GPUType.PVR;
-        } else if (extensions.contains("dxt")) {
-            type = Utils.GPUType.DXT;
-        } else {
-            type = Utils.GPUType.ETC;
-        }*/
-
-        Utils.GPU_TYPE = type;
+        Utils.GPUType type = Utils.detectGpuFromGL(renderer, extensions);
+        Utils.saveDetectedGpu(this, type);
         Log.i("SplashActivity", "GPU_TYPE: " + Utils.GPU_TYPE.name());
 
         int error = gl10.glGetError();
