@@ -5,6 +5,7 @@ import android.graphics.Color;
 import android.text.Spannable;
 import android.text.SpannableString;
 import android.text.style.ForegroundColorSpan;
+import android.content.Context;
 import android.util.Log;
 import android.view.MotionEvent;
 
@@ -134,8 +135,9 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
     }
 
     private void showVoice(boolean z) {
-        // Log.i(TAG, "**** showVoice " + z);
-        samp.runOnUiThread(() -> voice.show(z));
+        boolean micEnabled = samp.getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
+                .getBoolean("voice_chat", true);
+        samp.runOnUiThread(() -> voice.show(z && micEnabled));
     }
 
     private void showDialog(int dialog_id, int dialog_style, String title, String message, String button1, String button2) {
