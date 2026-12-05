@@ -87,6 +87,7 @@
                         android:src="@drawable/rd_ic_home" />
 
                     <TextView
+                        android:id="@+id/tv_nav_beranda"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/_10sdp"
@@ -204,6 +205,7 @@
                         android:src="@drawable/rd_ic_exit" />
 
                     <TextView
+                        android:id="@+id/tv_nav_keluar"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="@dimen/_10sdp"
@@ -251,6 +253,7 @@
                                 android:src="@drawable/rd_ic_gear" />
 
                             <TextView
+                                android:id="@+id/tv_title_settings"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginStart="@dimen/_8sdp"
@@ -270,6 +273,7 @@
                             android:padding="@dimen/_12sdp">
 
                             <TextView
+                                android:id="@+id/tv_sec_display"
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:fontFamily="sans-serif-medium"
@@ -304,6 +308,7 @@
                                     android:orientation="vertical">
 
                                     <TextView
+                                        android:id="@+id/tv_widescreen_title"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:fontFamily="sans-serif-medium"
@@ -313,6 +318,7 @@
                                         android:textStyle="bold" />
 
                                     <TextView
+                                        android:id="@+id/tv_widescreen_sub"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="Aktifkan untuk tampilan lebih lebar"
@@ -322,11 +328,12 @@
 
                                 <ImageView
                                     android:id="@+id/sw_widescreen"
-                                    android:layout_width="@dimen/_36sdp"
-                                    android:layout_height="@dimen/_19sdp"
+                                    android:layout_width="@dimen/_40sdp"
+                                    android:layout_height="@dimen/_22sdp"
                                     android:clickable="true"
                                     android:contentDescription="Mode Wide Screen"
                                     android:focusable="true"
+                                    android:scaleType="fitXY"
                                     android:src="@drawable/rd_purple_switch_on" />
                             </LinearLayout>
 
@@ -356,6 +363,7 @@
                                     android:orientation="vertical">
 
                                     <TextView
+                                        android:id="@+id/tv_res_title"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:fontFamily="sans-serif-medium"
@@ -365,6 +373,7 @@
                                         android:textStyle="bold" />
 
                                     <TextView
+                                        android:id="@+id/tv_res_sub"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:text="Pilih resolusi layar Anda"
@@ -374,6 +383,59 @@
 
                                 <Spinner
                                     android:id="@+id/sp_resolution"
+                                    android:layout_width="@dimen/_145sdp"
+                                    android:layout_height="@dimen/_28sdp"
+                                    android:background="@drawable/rd_settings_dropdown_bg"
+                                    android:popupBackground="#261D3E"
+                                    android:spinnerMode="dropdown" />
+                            </LinearLayout>
+
+                            <LinearLayout
+                                android:layout_width="match_parent"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/_8sdp"
+                                android:background="@drawable/rd_settings_row_bg"
+                                android:gravity="center_vertical"
+                                android:orientation="horizontal"
+                                android:paddingStart="@dimen/_12sdp"
+                                android:paddingEnd="@dimen/_12sdp"
+                                android:paddingTop="@dimen/_9sdp"
+                                android:paddingBottom="@dimen/_9sdp">
+
+                                <ImageView
+                                    android:layout_width="@dimen/_18sdp"
+                                    android:layout_height="@dimen/_18sdp"
+                                    android:contentDescription="@null"
+                                    android:src="@drawable/rd_ic_language" />
+
+                                <LinearLayout
+                                    android:layout_width="0dp"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginStart="@dimen/_12sdp"
+                                    android:layout_weight="1"
+                                    android:orientation="vertical">
+
+                                    <TextView
+                                        android:id="@+id/tv_lang_title"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:fontFamily="sans-serif-medium"
+                                        android:text="Bahasa"
+                                        android:textColor="#FFFFFF"
+                                        android:textSize="@dimen/_11ssp"
+                                        android:textStyle="bold" />
+
+                                    <TextView
+                                        android:id="@+id/tv_lang_sub"
+                                        android:layout_width="wrap_content"
+                                        android:layout_height="wrap_content"
+                                        android:text="Pilih bahasa tampilan launcher"
+                                        android:textColor="#B3FFFFFF"
+                                        android:textSize="@dimen/_9ssp" />
+                                </LinearLayout>
+
+                                <Spinner
+                                    android:id="@+id/sp_language"
                                     android:layout_width="@dimen/_145sdp"
                                     android:layout_height="@dimen/_28sdp"
                                     android:background="@drawable/rd_settings_dropdown_bg"
@@ -401,6 +463,7 @@
                                     android:src="@drawable/rd_ic_info_outline" />
 
                                 <TextView
+                                    android:id="@+id/tv_info_apply"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="@dimen/_8sdp"
@@ -437,6 +500,7 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@+id/tv_title_sound"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="sans-serif-medium"
@@ -446,6 +510,7 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@+id/tv_sub_sound"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Atur pengaturan suara di dalam game."
@@ -480,6 +545,7 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@+id/tv_music_title"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="sans-serif-medium"
@@ -489,20 +555,22 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@+id/tv_music_sub"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
-                                    android:text="Aktifkan atau matikan musik game"
+                                    android:text="Aktifkan atau matikan musik saat pengunduhan"
                                     android:textColor="#B3FFFFFF"
                                     android:textSize="@dimen/_9ssp" />
                             </LinearLayout>
 
                             <ImageView
                                 android:id="@+id/sw_music"
-                                android:layout_width="@dimen/_36sdp"
-                                android:layout_height="@dimen/_19sdp"
+                                android:layout_width="@dimen/_40sdp"
+                                android:layout_height="@dimen/_22sdp"
                                 android:clickable="true"
                                 android:contentDescription="Musik"
                                 android:focusable="true"
+                                android:scaleType="fitXY"
                                 android:src="@drawable/rd_purple_switch_off" />
                         </LinearLayout>
 
@@ -532,6 +600,7 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@+id/tv_mic_title"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="sans-serif-medium"
@@ -541,6 +610,7 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@+id/tv_mic_sub"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Aktifkan mikrofon dalam game"
@@ -550,11 +620,12 @@
 
                             <ImageView
                                 android:id="@+id/sw_mic"
-                                android:layout_width="@dimen/_36sdp"
-                                android:layout_height="@dimen/_19sdp"
+                                android:layout_width="@dimen/_40sdp"
+                                android:layout_height="@dimen/_22sdp"
                                 android:clickable="true"
                                 android:contentDescription="Microphone"
                                 android:focusable="true"
+                                android:scaleType="fitXY"
                                 android:src="@drawable/rd_purple_switch_on" />
                         </LinearLayout>
                     </LinearLayout>
@@ -585,6 +656,7 @@
                                 android:orientation="vertical">
 
                                 <TextView
+                                    android:id="@+id/tv_title_about"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:fontFamily="sans-serif-medium"
@@ -594,6 +666,7 @@
                                     android:textStyle="bold" />
 
                                 <TextView
+                                    android:id="@+id/tv_sub_about"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:text="Informasi dan ketentuan server."
@@ -622,6 +695,7 @@
                                     android:background="#7000FF" />
 
                                 <TextView
+                                    android:id="@+id/tv_rules_title"
                                     android:layout_width="wrap_content"
                                     android:layout_height="wrap_content"
                                     android:layout_marginStart="@dimen/_7sdp"
@@ -639,7 +713,7 @@
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
                                 <ImageView android:layout_width="@dimen/_12sdp" android:layout_height="@dimen/_12sdp" android:contentDescription="@null" android:src="@drawable/rd_ic_ban" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_8sdp" android:text="Dilarang memodifikasi sistem." android:textColor="#E6FFFFFF" android:textSize="@dimen/_9ssp" />
+                                <TextView android:id="@+id/tv_rule_1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_8sdp" android:text="Dilarang memodifikasi sistem." android:textColor="#E6FFFFFF" android:textSize="@dimen/_9ssp" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -649,7 +723,7 @@
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
                                 <ImageView android:layout_width="@dimen/_12sdp" android:layout_height="@dimen/_12sdp" android:contentDescription="@null" android:src="@drawable/rd_ic_ban" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_8sdp" android:text="Dilarang memanipulasi sistem." android:textColor="#E6FFFFFF" android:textSize="@dimen/_9ssp" />
+                                <TextView android:id="@+id/tv_rule_2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_8sdp" android:text="Dilarang memanipulasi sistem." android:textColor="#E6FFFFFF" android:textSize="@dimen/_9ssp" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -659,7 +733,7 @@
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
                                 <ImageView android:layout_width="@dimen/_12sdp" android:layout_height="@dimen/_12sdp" android:contentDescription="@null" android:src="@drawable/rd_ic_ban" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_8sdp" android:text="Dilarang merusak server." android:textColor="#E6FFFFFF" android:textSize="@dimen/_9ssp" />
+                                <TextView android:id="@+id/tv_rule_3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_8sdp" android:text="Dilarang merusak server." android:textColor="#E6FFFFFF" android:textSize="@dimen/_9ssp" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -669,7 +743,7 @@
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
                                 <ImageView android:layout_width="@dimen/_12sdp" android:layout_height="@dimen/_12sdp" android:contentDescription="@null" android:src="@drawable/rd_ic_ban" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_8sdp" android:text="Dilarang menggunakan cheat, hack program ilegal." android:textColor="#E6FFFFFF" android:textSize="@dimen/_9ssp" />
+                                <TextView android:id="@+id/tv_rule_4" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_8sdp" android:text="Dilarang menggunakan cheat, hack program ilegal." android:textColor="#E6FFFFFF" android:textSize="@dimen/_9ssp" />
                             </LinearLayout>
 
                             <LinearLayout
@@ -679,7 +753,7 @@
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal">
                                 <ImageView android:layout_width="@dimen/_12sdp" android:layout_height="@dimen/_12sdp" android:contentDescription="@null" android:src="@drawable/rd_ic_ban" />
-                                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_8sdp" android:text="Dilarang mengeksploitasi bug untuk keuntungan tidak adil." android:textColor="#E6FFFFFF" android:textSize="@dimen/_9ssp" />
+                                <TextView android:id="@+id/tv_rule_5" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="@dimen/_8sdp" android:text="Dilarang mengeksploitasi bug untuk keuntungan tidak adil." android:textColor="#E6FFFFFF" android:textSize="@dimen/_9ssp" />
                             </LinearLayout>
 
                             <View
@@ -715,6 +789,7 @@
                                     android:orientation="vertical">
 
                                     <TextView
+                                        android:id="@+id/tv_commit_title"
                                         android:layout_width="wrap_content"
                                         android:layout_height="wrap_content"
                                         android:fontFamily="sans-serif-medium"
@@ -763,6 +838,7 @@
                     android:src="@drawable/rd_ic_reset" />
 
                 <TextView
+                    android:id="@+id/tv_btn_reset"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/_6sdp"
@@ -791,6 +867,7 @@
                     android:src="@drawable/rd_ic_check" />
 
                 <TextView
+                    android:id="@+id/tv_btn_save"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="@dimen/_6sdp"

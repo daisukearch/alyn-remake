@@ -19,20 +19,22 @@
             android:padding="@dimen/_14sdp">
 
             <TextView
+                android:id="@+id/char_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-condensed"
-                android:text="CHARACTER INFORMATION"
+                android:text="KARAKTER INFO"
                 android:textColor="#6DAA45"
                 android:textSize="@dimen/_18ssp"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/char_label_name"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_12sdp"
                 android:fontFamily="sans-serif-condensed"
-                android:text="NAME"
+                android:text="NAMA"
                 android:textColor="#FFFFFF"
                 android:textSize="@dimen/_12ssp"
                 android:textStyle="bold" />
@@ -57,7 +59,7 @@
                     android:layout_height="match_parent"
                     android:background="@null"
                     android:fontFamily="sans-serif-condensed"
-                    android:hint="Enter name..."
+                    android:hint="Masukkan nama..."
                     android:imeOptions="actionDone"
                     android:importantForAutofill="no"
                     android:inputType="textNoSuggestions"
@@ -82,11 +84,12 @@
                 android:textSize="@dimen/_11ssp" />
 
             <TextView
+                android:id="@+id/char_label_country"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/_6sdp"
                 android:fontFamily="sans-serif-condensed"
-                android:text="COUNTRY"
+                android:text="WILAYAH"
                 android:textColor="#FFFFFF"
                 android:textSize="@dimen/_12ssp"
                 android:textStyle="bold" />
@@ -132,7 +135,7 @@
                 android:focusable="true"
                 android:fontFamily="sans-serif-condensed"
                 android:gravity="center"
-                android:text="SELECT CHARACTER"
+                android:text="KONFIRMASI"
                 android:textColor="#FFFFFF"
                 android:textSize="@dimen/_14ssp"
                 android:textStyle="bold" />
@@ -147,7 +150,7 @@
                 android:focusable="true"
                 android:fontFamily="sans-serif-condensed"
                 android:gravity="center"
-                android:text="CANCEL"
+                android:text="KEMBALI"
                 android:textColor="#FFFFFF"
                 android:textSize="@dimen/_14ssp"
                 android:textStyle="bold" />
