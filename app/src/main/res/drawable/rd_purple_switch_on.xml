@@ -4,12 +4,13 @@
         <shape android:shape="rectangle">
             <solid android:color="#7000FF" />
             <corners android:radius="@dimen/_12sdp" />
+            <size android:width="@dimen/_40sdp" android:height="@dimen/_22sdp" />
         </shape>
     </item>
-    <item android:gravity="end|center_vertical" android:right="@dimen/_2sdp">
+    <item android:gravity="end|center_vertical" android:right="@dimen/_3sdp">
         <shape android:shape="oval">
             <solid android:color="#FFFFFF" />
-            <size android:width="@dimen/_14sdp" android:height="@dimen/_14sdp" />
+            <size android:width="@dimen/_16sdp" android:height="@dimen/_16sdp" />
         </shape>
     </item>
 </layer-list>
