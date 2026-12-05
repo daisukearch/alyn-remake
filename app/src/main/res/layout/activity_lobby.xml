@@ -85,9 +85,10 @@
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="@dimen/_13sdp"
-        android:paddingEnd="@dimen/_13sdp">
+            android:paddingEnd="@dimen/_13sdp">
 
             <TextView
+                android:id="@+id/tv_main_label"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -97,10 +98,12 @@
                 android:textSize="@dimen/_19ssp"
                 android:textStyle="bold" />
 
-            <View
-                android:layout_width="@dimen/_7sdp"
-                android:layout_height="@dimen/_12sdp"
-                android:background="#FFFFFF" />
+            <ImageView
+                android:id="@+id/iv_main_icon"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@null"
+                android:src="@drawable/rd_ic_main" />
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

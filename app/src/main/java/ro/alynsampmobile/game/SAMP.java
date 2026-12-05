@@ -90,6 +90,8 @@ public class SAMP extends GTASA {
             return;
         }
 
+        getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putBoolean("game_running", true).commit();
+
         loadLibraries();
 
         super.onCreate(savedInstanceState);
@@ -295,6 +297,7 @@ public class SAMP extends GTASA {
     @Override
     public void onDestroy() {
         Log.i(TAG, "**** onDestroy");
+        getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putBoolean("game_running", false).commit();
         super.onDestroy();
     }
 }

@@ -100,11 +100,18 @@ public class UpdateActivity extends AppCompatActivity {
                     resetProgress(true, 100, 100);
                     ((MaterialTextView) findViewById(R.id.update_state)).setText("Pembaruan selesai");
                     if (msg.getData().getBoolean(NotificationCompat.CATEGORY_STATUS, false)) {
-                        getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putBoolean("game_files_required", false).apply();
-                        Intent loadingIntent = new Intent(UpdateActivity.this, LoadingActivity.class);
-                        loadingIntent.putExtra("extra_check", "alynsampmobile1337");
-                        startActivity(loadingIntent);
-                        finish();
+                        getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit()
+                                .putBoolean("game_files_required", false)
+                                .putBoolean("game_data_ok", true).apply();
+                        if (getIntent().getBooleanExtra("repair", false)) {
+                            Toast.makeText(UpdateActivity.this, "Pemeriksaan file selesai. Tekan MAIN untuk bermain.", Toast.LENGTH_LONG).show();
+                            finish();
+                        } else {
+                            Intent loadingIntent = new Intent(UpdateActivity.this, LoadingActivity.class);
+                            loadingIntent.putExtra("extra_check", "alynsampmobile1337");
+                            startActivity(loadingIntent);
+                            finish();
+                        }
                     } else {
                         Log.e("UpdateActivity", "Error update game");
                         return;
@@ -175,12 +182,17 @@ public class UpdateActivity extends AppCompatActivity {
                     Log.e("UpdateActivity", "UpdateActivity -> UpdateService.UPDATE_STATUS_ERROR");
                     try {
                         new AlertDialog.Builder(UpdateActivity.this)
-                                .setTitle("Pembaruan:")
-                                .setMessage("Gagal mengunduh pembaruan!")
-                                .setPositiveButton("Ok", (dialog, which) -> {
-                                    startActivity(new Intent(UpdateActivity.this, SplashActivity.class));
+                                .setTitle("Pembaruan")
+                                .setMessage("Sebagian file belum berhasil diunduh. File yang sudah selesai atau setengah jalan tetap tersimpan, jadi unduhan dilanjutkan dari sisanya. Periksa koneksi lalu coba lagi.")
+                                .setPositiveButton("Coba lagi", (dialog, which) -> {
+                                    Intent retry = new Intent(UpdateActivity.this, UpdateActivity.class);
+                                    retry.putExtra("mode", UpdateMode.GameUpdate.name());
+                                    retry.putExtra("repair", getIntent().getBooleanExtra("repair", false));
+                                    startActivity(retry);
                                     finish();
-                                }).setCancelable(false).show();
+                                })
+                                .setNegativeButton("Kembali", (dialog, which) -> finish())
+                                .setCancelable(false).show();
                     } catch (Exception e) {
                         e.printStackTrace();
                     }

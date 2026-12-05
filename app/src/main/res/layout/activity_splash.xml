@@ -4,24 +4,9 @@
     android:layout_height="match_parent"
     android:background="#000000">
 
-    <FrameLayout
-        android:id="@+id/stage_one"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#000000">
-
-        <ImageView
-            android:layout_width="@dimen/_150sdp"
-            android:layout_height="@dimen/_150sdp"
-            android:layout_gravity="center"
-            android:contentDescription="@null"
-            android:src="@drawable/rd_icon" />
-    </FrameLayout>
-
     <include
         android:id="@+id/stage_two"
-        layout="@layout/activity_loading"
-        android:visibility="gone" />
+        layout="@layout/activity_loading" />
 
     <android.opengl.GLSurfaceView
         android:id="@+id/surface"

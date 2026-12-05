@@ -179,8 +179,6 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
     }
 
     // ===== Loading 1 -> Loading 2 (tampilan REDOVA) =====
-    private View stageOne;
-    private View stageTwo;
     private CircularProgressIndicator ring;
     private TextView ringPercent;
     private ValueAnimator ringAnim;
@@ -190,20 +188,12 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
     private long stageTwoAt = 0;
 
     private void initStages() {
-        stageOne = findViewById(R.id.stage_one);
-        stageTwo = findViewById(R.id.stage_two);
         ring = findViewById(R.id.loading_ring);
         ringPercent = findViewById(R.id.loading_percent);
-        new Handler(Looper.getMainLooper()).postDelayed(this::showStageTwo, 1500);
+        startRing();
     }
 
-    private void showStageTwo() {
-        if (isFinishing() || isDestroyed()) {
-            return;
-        }
-        stageTwo.setAlpha(0f);
-        stageTwo.setVisibility(View.VISIBLE);
-        stageTwo.animate().alpha(1f).setDuration(350).withEndAction(() -> stageOne.setVisibility(View.GONE)).start();
+    private void startRing() {
         stageTwoShown = true;
         stageTwoAt = SystemClock.elapsedRealtime();
         setRing(1);
@@ -213,7 +203,6 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
         ringAnim.setInterpolator(new DecelerateInterpolator(1.4f));
         ringAnim.addUpdateListener(a -> setRing((Integer) a.getAnimatedValue()));
         ringAnim.start();
-        maybeFinish();
     }
 
     private void setRing(int value) {
@@ -357,9 +346,13 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
                     Utils.showAppStatusWarning(SplashActivity.this);
                 }
 
-                getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit()
-                        .putBoolean("game_files_required", gameStatus == UpdateActivity.GameStatus.GameFilesUpdateRequired)
-                        .apply();
+                android.content.SharedPreferences.Editor status = getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit();
+                if (gameStatus == UpdateActivity.GameStatus.GameFilesUpdateRequired) {
+                    status.putBoolean("game_files_required", true).putBoolean("game_data_ok", false);
+                } else if (gameStatus == UpdateActivity.GameStatus.Updated) {
+                    status.putBoolean("game_files_required", false).putBoolean("game_data_ok", true);
+                }
+                status.apply();
                 startMain();
             }
         }

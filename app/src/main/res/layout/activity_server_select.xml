@@ -68,6 +68,7 @@
             android:layout_weight="1"
             android:orientation="horizontal">
 
+            <!-- Daftar server (bisa digulir atas/bawah) -->
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
@@ -99,73 +100,88 @@
                         android:textStyle="bold" />
                 </LinearLayout>
 
-                <RelativeLayout
-                    android:id="@+id/item_server"
+                <ScrollView
                     android:layout_width="match_parent"
-                    android:layout_height="@dimen/_62sdp"
-                    android:layout_marginTop="@dimen/_10sdp"
-                    android:background="@drawable/rd_item_selected"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:paddingStart="@dimen/_12sdp"
-                    android:paddingTop="@dimen/_8sdp"
-                    android:paddingEnd="@dimen/_10sdp"
-                    android:paddingBottom="@dimen/_8sdp">
+                    android:layout_height="0dp"
+                    android:layout_marginTop="@dimen/_8sdp"
+                    android:layout_weight="1"
+                    android:overScrollMode="ifContentScrolls"
+                    android:scrollbars="none">
 
-                    <TextView
-                        android:id="@+id/tv_item_name"
-                        android:layout_width="wrap_content"
+                    <LinearLayout
+                        android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:layout_centerVertical="true"
-                        android:fontFamily="sans-serif-condensed"
-                        android:text="Server #1"
-                        android:textColor="#A9F1F3"
-                        android:textSize="@dimen/_21ssp"
-                        android:textStyle="bold" />
+                        android:orientation="vertical">
 
-                    <TextView
-                        android:id="@+id/tv_item_status"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentTop="true"
-                        android:layout_alignParentEnd="true"
-                        android:background="@drawable/rd_badge_off"
-                        android:fontFamily="sans-serif-condensed"
-                        android:paddingStart="@dimen/_7sdp"
-                        android:paddingTop="@dimen/_1sdp"
-                        android:paddingEnd="@dimen/_7sdp"
-                        android:paddingBottom="@dimen/_1sdp"
-                        android:text="OFFLINE"
-                        android:textColor="#FFFFFF"
-                        android:textSize="@dimen/_10ssp"
-                        android:textStyle="bold" />
+                        <RelativeLayout
+                            android:id="@+id/item_server"
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/_62sdp"
+                            android:background="@drawable/rd_item_selected"
+                            android:clickable="true"
+                            android:focusable="true"
+                            android:paddingStart="@dimen/_12sdp"
+                            android:paddingTop="@dimen/_8sdp"
+                            android:paddingEnd="@dimen/_10sdp"
+                            android:paddingBottom="@dimen/_8sdp">
 
-                    <TextView
-                        android:id="@+id/tv_item_count"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignParentBottom="true"
-                        android:fontFamily="sans-serif-condensed"
-                        android:gravity="end"
-                        android:text="0/0"
-                        android:textColor="#FFFFFF"
-                        android:textSize="@dimen/_15ssp" />
-                </RelativeLayout>
+                            <TextView
+                                android:id="@+id/tv_item_name"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_centerVertical="true"
+                                android:fontFamily="sans-serif-condensed"
+                                android:text="Server #1"
+                                android:textColor="#A9F1F3"
+                                android:textSize="@dimen/_21ssp"
+                                android:textStyle="bold" />
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_46sdp"
-                    android:layout_marginTop="@dimen/_9sdp"
-                    android:background="@drawable/rd_item_empty" />
+                            <TextView
+                                android:id="@+id/tv_item_status"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_alignParentTop="true"
+                                android:layout_alignParentEnd="true"
+                                android:background="@drawable/rd_badge_off"
+                                android:fontFamily="sans-serif-condensed"
+                                android:paddingStart="@dimen/_7sdp"
+                                android:paddingTop="@dimen/_1sdp"
+                                android:paddingEnd="@dimen/_7sdp"
+                                android:paddingBottom="@dimen/_1sdp"
+                                android:text="OFFLINE"
+                                android:textColor="#FFFFFF"
+                                android:textSize="@dimen/_10ssp"
+                                android:textStyle="bold" />
 
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/_46sdp"
-                    android:layout_marginTop="@dimen/_9sdp"
-                    android:background="@drawable/rd_item_empty" />
+                            <TextView
+                                android:id="@+id/tv_item_count"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_alignParentEnd="true"
+                                android:layout_alignParentBottom="true"
+                                android:fontFamily="sans-serif-condensed"
+                                android:gravity="end"
+                                android:text="0/0"
+                                android:textColor="#FFFFFF"
+                                android:textSize="@dimen/_15ssp" />
+                        </RelativeLayout>
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/_46sdp"
+                            android:layout_marginTop="@dimen/_9sdp"
+                            android:background="@drawable/rd_item_empty" />
+
+                        <View
+                            android:layout_width="match_parent"
+                            android:layout_height="@dimen/_46sdp"
+                            android:layout_marginTop="@dimen/_9sdp"
+                            android:background="@drawable/rd_item_empty" />
+                    </LinearLayout>
+                </ScrollView>
             </LinearLayout>
 
+            <!-- Detail server -->
             <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
@@ -187,67 +203,133 @@
                     android:background="@drawable/rd_fade_left" />
 
                 <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="top|start"
-                    android:orientation="vertical"
-                    android:padding="@dimen/_12sdp">
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:orientation="vertical">
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-condensed"
-                        android:text="DETAIL SERVER"
-                        android:textColor="#9FE7EA"
-                        android:textSize="@dimen/_12ssp"
-                        android:textStyle="bold" />
+                    <ScrollView
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:overScrollMode="ifContentScrolls"
+                        android:scrollbars="none">
 
-                    <TextView
-                        android:id="@+id/tv_detail_id"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-condensed"
-                        android:text="ID Server #1"
-                        android:textColor="#FFFFFF"
-                        android:textSize="@dimen/_20ssp"
-                        android:textStyle="bold" />
+                        <LinearLayout
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:orientation="vertical"
+                            android:padding="@dimen/_12sdp">
 
-                    <TextView
-                        android:id="@+id/tv_latency"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/_3sdp"
-                        android:background="@drawable/rd_pill"
-                        android:fontFamily="sans-serif-condensed"
-                        android:paddingStart="@dimen/_7sdp"
-                        android:paddingTop="@dimen/_1sdp"
-                        android:paddingEnd="@dimen/_7sdp"
-                        android:paddingBottom="@dimen/_1sdp"
-                        android:text="LATENSI: -"
-                        android:textColor="#06323A"
-                        android:textSize="@dimen/_11ssp"
-                        android:textStyle="bold" />
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-condensed"
+                                android:text="DETAIL SERVER"
+                                android:textColor="#9FE7EA"
+                                android:textSize="@dimen/_12ssp"
+                                android:textStyle="bold" />
 
-                    <TextView
-                        android:id="@+id/tv_nick"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/_9sdp"
-                        android:fontFamily="sans-serif-condensed"
-                        android:text="NAMA: -"
-                        android:textColor="#FFFFFF"
-                        android:textSize="@dimen/_12ssp"
-                        android:textStyle="bold" />
+                            <TextView
+                                android:id="@+id/tv_detail_id"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-condensed"
+                                android:text="ID Server #1"
+                                android:textColor="#FFFFFF"
+                                android:textSize="@dimen/_20ssp"
+                                android:textStyle="bold" />
 
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
+                            <TextView
+                                android:id="@+id/tv_latency"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/_3sdp"
+                                android:background="@drawable/rd_pill"
+                                android:fontFamily="sans-serif-condensed"
+                                android:paddingStart="@dimen/_7sdp"
+                                android:paddingTop="@dimen/_1sdp"
+                                android:paddingEnd="@dimen/_7sdp"
+                                android:paddingBottom="@dimen/_1sdp"
+                                android:text="LATENSI: -"
+                                android:textColor="#06323A"
+                                android:textSize="@dimen/_11ssp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tv_nick"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/_9sdp"
+                                android:clickable="true"
+                                android:focusable="true"
+                                android:fontFamily="sans-serif-condensed"
+                                android:text="NAMA: -"
+                                android:textColor="#FFFFFF"
+                                android:textSize="@dimen/_12ssp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/_6sdp"
+                                android:fontFamily="sans-serif-condensed"
+                                android:text="UANG: 0$"
+                                android:textColor="#7FF06A"
+                                android:textSize="@dimen/_12ssp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="@dimen/_10sdp"
+                                android:fontFamily="sans-serif-condensed"
+                                android:text="SERVER INFO"
+                                android:textColor="#FFFFFF"
+                                android:textSize="@dimen/_14ssp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tv_info"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-condensed"
+                                android:text="Tidak ada info"
+                                android:textColor="#9FB0C8"
+                                android:textSize="@dimen/_11ssp" />
+                        </LinearLayout>
+                    </ScrollView>
+
+                    <LinearLayout
+                        android:id="@+id/btn_select"
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/_38sdp"
+                        android:layout_marginStart="@dimen/_12sdp"
                         android:layout_marginTop="@dimen/_6sdp"
-                        android:fontFamily="sans-serif-condensed"
-                        android:text="UANG: 0$"
-                        android:textColor="#7FF06A"
-                        android:textSize="@dimen/_12ssp"
-                        android:textStyle="bold" />
+                        android:layout_marginEnd="@dimen/_12sdp"
+                        android:layout_marginBottom="@dimen/_12sdp"
+                        android:background="@drawable/rd_btn_select"
+                        android:clickable="true"
+                        android:focusable="true"
+                        android:gravity="center"
+                        android:orientation="horizontal">
+
+                        <ImageView
+                            android:layout_width="wrap_content"
+                            android:layout_height="@dimen/_16sdp"
+                            android:adjustViewBounds="true"
+                            android:contentDescription="@null"
+                            android:src="@drawable/rd_play" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="@dimen/_8sdp"
+                            android:fontFamily="sans-serif-condensed"
+                            android:text="PILIH SERVER"
+                            android:textColor="#FFFFFF"
+                            android:textSize="@dimen/_18ssp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
                 </LinearLayout>
 
                 <LinearLayout
@@ -281,60 +363,6 @@
                         android:layout_height="@dimen/_15sdp"
                         android:layout_marginStart="@dimen/_7sdp"
                         android:background="@drawable/rd_switch_off" />
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="bottom"
-                    android:orientation="vertical"
-                    android:padding="@dimen/_12sdp">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-condensed"
-                        android:text="SERVER INFO"
-                        android:textColor="#FFFFFF"
-                        android:textSize="@dimen/_14ssp"
-                        android:textStyle="bold" />
-
-                    <TextView
-                        android:id="@+id/tv_info"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:fontFamily="sans-serif-condensed"
-                        android:text="Tidak ada info"
-                        android:textColor="#9FB0C8"
-                        android:textSize="@dimen/_11ssp" />
-
-                    <LinearLayout
-                        android:id="@+id/btn_select"
-                        android:layout_width="match_parent"
-                        android:layout_height="@dimen/_38sdp"
-                        android:layout_marginTop="@dimen/_8sdp"
-                        android:background="@drawable/rd_btn_select"
-                        android:clickable="true"
-                        android:focusable="true"
-                        android:gravity="center"
-                        android:orientation="horizontal">
-
-                        <ImageView
-                            android:layout_width="@dimen/_17sdp"
-                            android:layout_height="@dimen/_17sdp"
-                            android:contentDescription="@null"
-                            android:src="@drawable/rd_play" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="@dimen/_7sdp"
-                            android:fontFamily="sans-serif-condensed"
-                            android:text="PILIH SERVER"
-                            android:textColor="#05202A"
-                            android:textSize="@dimen/_18ssp"
-                            android:textStyle="bold" />
-                    </LinearLayout>
                 </LinearLayout>
             </FrameLayout>
         </LinearLayout>

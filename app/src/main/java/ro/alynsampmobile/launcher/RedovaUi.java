@@ -6,8 +6,10 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Build;
 import android.view.View;
+import android.view.Window;
 import android.view.WindowManager;
 
+import java.io.File;
 import java.text.NumberFormat;
 import java.util.Locale;
 
@@ -20,19 +22,27 @@ public final class RedovaUi {
     public static final String PREFS = "samp_settings";
     public static final String KEY_OFFLINE = "redova_offline";
     public static final String KEY_FILES_REQUIRED = "game_files_required";
+    public static final String KEY_DATA_OK = "game_data_ok";
+    public static final String KEY_CHAR_DONE = "redova_char_done";
+    public static final String KEY_COUNTRY = "redova_country";
+    public static final String KEY_GAME_RUNNING = "game_running";
     public static final String EXTRA_CHECK = "alynsampmobile1337";
 
     private RedovaUi() {
     }
 
-    @SuppressWarnings("deprecation")
     public static void immersive(Activity activity) {
+        immersive(activity.getWindow());
+    }
+
+    @SuppressWarnings("deprecation")
+    public static void immersive(Window window) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-            WindowManager.LayoutParams params = activity.getWindow().getAttributes();
+            WindowManager.LayoutParams params = window.getAttributes();
             params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-            activity.getWindow().setAttributes(params);
+            window.setAttributes(params);
         }
-        activity.getWindow().getDecorView().setSystemUiVisibility(
+        window.getDecorView().setSystemUiVisibility(
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                         | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
                         | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
@@ -45,6 +55,11 @@ public final class RedovaUi {
     public static String mb(long bytes) {
         long megabytes = bytes / (1024L * 1024L);
         return NumberFormat.getIntegerInstance(new Locale("id", "ID")).format(megabytes) + " MB";
+    }
+
+    /** True jika data game belum diunduh/diverifikasi atau ada file yang perlu diunduh. */
+    public static boolean needsUpdate(SharedPreferences prefs) {
+        return prefs.getBoolean(KEY_FILES_REQUIRED, false) || !prefs.getBoolean(KEY_DATA_OK, false);
     }
 
     /** Menyiapkan pengaturan lalu membuka game (online ke server sendiri atau offline). */
@@ -60,7 +75,17 @@ public final class RedovaUi {
                     .putString("password", "")
                     .apply();
         }
+
+        // Folder yang dibutuhkan client native (settings.json dan log). Tanpa ini client bisa langsung keluar.
+        File base = activity.getExternalFilesDir(null);
+        if (base != null) {
+            new File(base, "SAMP").mkdirs();
+            new File(base, "logcat").mkdirs();
+        }
         Utils.saveSettings(activity);
+
+        // Ditandai berjalan; dihapus saat game ditutup normal. Jika tetap menyala, berarti game berhenti mendadak.
+        prefs.edit().putBoolean(KEY_GAME_RUNNING, true).commit();
 
         Intent intent = new Intent(activity, ro.alynsampmobile.game.SAMP.class);
         intent.putExtra("extra_check", EXTRA_CHECK);

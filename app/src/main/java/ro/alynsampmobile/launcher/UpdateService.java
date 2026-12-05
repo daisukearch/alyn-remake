@@ -34,6 +34,7 @@ import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -61,6 +62,9 @@ public class UpdateService extends Service {
     public int mDownloadFailedOffset;
 
     public String mUpdateVersion;
+
+    // true selama unduhan berjalan: mencegah dua unduhan menulis file yang sama (penyebab file rusak)
+    private static final AtomicBoolean sDownloading = new AtomicBoolean(false);
 
     public void onCreate() {
         HandlerThread thread = new HandlerThread("ServiceStartArguments", 10);
@@ -135,6 +139,11 @@ public class UpdateService extends Service {
 
     public void checkUpdate() {
         Log.d("UpdateService", "checkUpdate()");
+        if (sDownloading.get()) {
+            // unduhan masih berjalan (layar dibuka ulang): jangan pindai ulang, cukup lanjut tampilkan progres
+            Log.i("UpdateService", "Download in progress, skip check");
+            return;
+        }
         setUpdateStatus(UpdateActivity.UpdateStatus.CheckUpdate);
 
         try {
@@ -327,6 +336,9 @@ public class UpdateService extends Service {
     }
 
     public void updateGameFiles() {
+        if (sDownloading.get()) {
+            return;
+        }
         if (isGameFilesUpdateExists()) {
             setUpdateStatus(UpdateActivity.UpdateStatus.DownloadGameFiles);
             downloadGameFiles();
@@ -346,13 +358,18 @@ public class UpdateService extends Service {
     }
 
     private void downloadGameFiles() {
-        Log.i("UpdateService", "Download Game Files (Parallel Multi-threaded Engine)");
+        if (!sDownloading.compareAndSet(false, true)) {
+            Log.w("UpdateService", "Download already running, skip");
+            return;
+        }
+        Log.i("UpdateService", "Download Game Files (resume + verifikasi ukuran)");
         mDownloadFailedOffset = 0;
         final ArrayList<FileData> tempUpdateFiles = new ArrayList<>(mUpdateFiles);
         mUpdateFiles.clear();
 
         final AtomicLong currentBytes = new AtomicLong(0);
         final AtomicInteger completedFiles = new AtomicInteger(0);
+        final AtomicInteger failedFiles = new AtomicInteger(0);
         final AtomicLong lastUiUpdateTime = new AtomicLong(System.currentTimeMillis());
         final OkHttpClient downloadClient = new OkHttpClient.Builder()
                 .connectTimeout(30, TimeUnit.SECONDS)
@@ -361,7 +378,7 @@ public class UpdateService extends Service {
 
         sendLoadingScreen(false, "", 0, 0);
 
-        // 4 concurrent parallel worker threads
+        // 4 unduhan paralel
         ExecutorService executor = Executors.newFixedThreadPool(4);
 
         for (int i = 0; i < tempUpdateFiles.size(); i++) {
@@ -374,26 +391,56 @@ public class UpdateService extends Service {
                         parentDir.mkdirs();
                     }
 
-                    // Check if file already exists with exact size (Resume / Skip support)
-                    if (targetFile.exists() && targetFile.length() == fileData.getSize() && fileData.getSize() > 0) {
-                        currentBytes.addAndGet(fileData.getSize());
+                    final long expected = fileData.getSize();
+
+                    // File sudah lengkap (ukuran tepat): lewati
+                    if (targetFile.exists() && expected > 0 && targetFile.length() == expected) {
+                        currentBytes.addAndGet(expected);
                         completedFiles.incrementAndGet();
                         return;
                     }
 
                     File tempFile = new File(targetFile.getAbsolutePath() + ".download");
-                    Request request = new Request.Builder().url(fileData.getUrl()).build();
-
+                    long counted = 0; // byte file ini yang sudah masuk hitungan progres
                     boolean success = false;
-                    for (int attempt = 0; attempt < 3 && !success; attempt++) {
-                        try (Response response = downloadClient.newCall(request).execute()) {
-                            if (response.isSuccessful() && response.body() != null) {
+
+                    for (int attempt = 0; attempt < 4 && !success; attempt++) {
+                        try {
+                            // Lanjutkan file setengah jalan (tersimpan walau aplikasi sempat ditutup)
+                            long resumeFrom = 0;
+                            if (tempFile.exists()) {
+                                long len = tempFile.length();
+                                if (expected > 0 && len > 0 && len < expected) {
+                                    resumeFrom = len;
+                                } else {
+                                    tempFile.delete(); // ukuran tidak masuk akal: mulai ulang
+                                }
+                            }
+                            currentBytes.addAndGet(resumeFrom - counted);
+                            counted = resumeFrom;
+
+                            Request.Builder requestBuilder = new Request.Builder().url(fileData.getUrl());
+                            if (resumeFrom > 0) {
+                                requestBuilder.header("Range", "bytes=" + resumeFrom + "-");
+                            }
+
+                            try (Response response = downloadClient.newCall(requestBuilder.build()).execute()) {
+                                if (!response.isSuccessful() || response.body() == null) {
+                                    throw new IOException("HTTP " + response.code());
+                                }
+                                boolean append = resumeFrom > 0 && response.code() == 206;
+                                if (!append && resumeFrom > 0) {
+                                    // server tidak mendukung lanjut: ulang dari awal
+                                    currentBytes.addAndGet(-counted);
+                                    counted = 0;
+                                }
                                 try (InputStream is = response.body().byteStream();
-                                     FileOutputStream fos = new FileOutputStream(tempFile)) {
+                                     FileOutputStream fos = new FileOutputStream(tempFile, append)) {
                                     byte[] buffer = new byte[32768];
                                     int read;
                                     while ((read = is.read(buffer)) != -1) {
                                         fos.write(buffer, 0, read);
+                                        counted += read;
                                         long nowBytes = currentBytes.addAndGet(read);
 
                                         long nowTime = System.currentTimeMillis();
@@ -417,28 +464,38 @@ public class UpdateService extends Service {
                                         }
                                     }
                                     fos.flush();
+                                    fos.getFD().sync();
                                 }
+                            }
 
-                                if (targetFile.exists()) {
-                                    targetFile.delete();
-                                }
-                                tempFile.renameTo(targetFile);
-                                success = true;
+                            // Verifikasi: ukuran harus persis sama, kalau tidak anggap rusak dan ulangi
+                            if (expected > 0 && tempFile.length() != expected) {
+                                throw new IOException("Ukuran tidak cocok: " + tempFile.length() + " dari " + expected);
                             }
+                            if (targetFile.exists()) {
+                                targetFile.delete();
+                            }
+                            if (!tempFile.renameTo(targetFile)) {
+                                throw new IOException("Gagal menyimpan file");
+                            }
+                            success = true;
                         } catch (Exception e) {
-                            if (attempt == 2) {
-                                Log.e("UpdateService", "Failed to download " + fileData.getPath() + ": " + e.getMessage());
-                            }
+                            Log.e("UpdateService", "Percobaan " + (attempt + 1) + " gagal untuk " + fileData.getPath() + ": " + e.getMessage());
                             try {
-                                Thread.sleep(500);
+                                Thread.sleep(700L * (attempt + 1));
                             } catch (InterruptedException ignored) {
                             }
                         }
                     }
 
-                    completedFiles.incrementAndGet();
+                    if (success) {
+                        completedFiles.incrementAndGet();
+                    } else {
+                        failedFiles.incrementAndGet(); // file setengah jalan dibiarkan agar bisa dilanjutkan nanti
+                    }
                 } catch (Exception e) {
                     e.printStackTrace();
+                    failedFiles.incrementAndGet();
                 }
             });
         }
@@ -446,14 +503,33 @@ public class UpdateService extends Service {
         executor.shutdown();
         new Thread(() -> {
             try {
-                executor.awaitTermination(2, TimeUnit.HOURS);
+                executor.awaitTermination(6, TimeUnit.HOURS);
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
+            sDownloading.set(false);
 
             sendLoadingScreen(false, "", 0, 0);
+            if (failedFiles.get() > 0) {
+                Log.e("UpdateService", "File gagal diunduh: " + failedFiles.get());
+                sendUpdateError();
+                return;
+            }
             updateGame();
         }).start();
+    }
+
+    private void sendUpdateError() {
+        Message outMsg = Message.obtain(mInHandler, 9);
+        outMsg.replyTo = mMessenger;
+        Messenger messenger = mActivityMessenger;
+        if (messenger != null) {
+            try {
+                messenger.send(outMsg);
+            } catch (RemoteException e) {
+                e.printStackTrace();
+            }
+        }
     }
 
     private void sendLoadingScreen(final boolean unpacking, final String fileName, final long current, final long total) {

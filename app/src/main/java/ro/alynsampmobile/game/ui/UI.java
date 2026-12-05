@@ -93,6 +93,7 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
     }
 
     public void exitGame() {
+        samp.getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putBoolean("game_running", false).commit();
         FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(false);
         samp.finishAndRemoveTask();
         System.exit(0);
