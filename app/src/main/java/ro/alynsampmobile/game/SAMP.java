@@ -94,8 +94,19 @@ public class SAMP extends GTASA {
 
         loadLibraries();
 
+        // Terapkan resolusi layar sebelum SurfaceView dibuat
+        int resIdx = getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getInt("screen_resolution_idx", 0);
+        if (resIdx == 0) {
+            setFixedSize(1920, 1080);
+        } else if (resIdx == 1) {
+            setFixedSize(1600, 900);
+        } else if (resIdx == 2) {
+            setFixedSize(1280, 720);
+        } else {
+            setFixedSize(0, 0);
+        }
+
         super.onCreate(savedInstanceState);
-        Toast.makeText(this, "SA-MP Mobile Started", Toast.LENGTH_LONG).show();
 
         // delete MINFO.BIN and CINFO.BIN if they exist
         File minfo = new File(getExternalFilesDir(null), "MINFO.BIN");
@@ -132,13 +143,21 @@ public class SAMP extends GTASA {
             Log.e(TAG, Objects.requireNonNull(e.getMessage()));
         }
 
-        // fullscreen
-        if (getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getBoolean("fullscreen", false)) {
+        // Mode Wide Screen ON = layar penuh, OFF = tidak penuh (menghormati notch & bar sistem)
+        boolean wideScreen = getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getBoolean("fullscreen", true);
+        if (wideScreen) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
             if (Build.VERSION.SDK_INT >= 30) {
                 getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
             } else if (Build.VERSION.SDK_INT >= 28) {
                 getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
             }
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            if (Build.VERSION.SDK_INT >= 28) {
+                getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER;
+            }
+            getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_VISIBLE);
         }
     }
 
