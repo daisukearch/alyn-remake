@@ -179,7 +179,7 @@ public class UpdateService extends Service {
                         String data_url = data.optString("game_files", "");
                         if (data_url.isEmpty()) {
                             data_url = getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getString("files_type", "none").equals("full") ?
-                                    data.optString("full_list_url", "https://alynsampmobile.pro/api/game-files") : data.optString("lite_list_url", "https://alynsampmobile.pro/api/game-files");
+                                    data.optString("full_list_url", Utils.web + "game-files.json") : data.optString("lite_list_url", Utils.web + "game-files.json");
                         }
                         String samp_data_url = data.optString("samp_list_url", "");
 
@@ -313,10 +313,8 @@ public class UpdateService extends Service {
                 }
             }
 
-            boolean modifyFiles = getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getBoolean("modify_files", false);
-
-            // skip checking file size if not using modify_files
-            if (modifyFiles ? forCheck.exists() : (forCheck.exists() && forCheck.length() == fileData.getSize())) {
+            // Selalu verifikasi ukuran file (modify_files dinonaktifkan)
+            if (forCheck.exists() && forCheck.length() == fileData.getSize()) {
                 continue; // The file exists and has the correct size; no need to update.
             }
 

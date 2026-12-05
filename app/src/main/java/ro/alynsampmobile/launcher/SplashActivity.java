@@ -237,7 +237,7 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
         if (!isFinishing()) {
             try {
                 Intent intent = new Intent(SplashActivity.this, LobbyActivity.class);
-                intent.putExtra("extra_check", "alynsampmobile1337");
+                intent.putExtra("extra_check", "redovaonline1337");
                 startActivity(intent);
                 finish();
             } catch (Exception e) {

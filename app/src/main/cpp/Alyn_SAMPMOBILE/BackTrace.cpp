@@ -52,7 +52,7 @@ void dump_register(int signal, siginfo_t* info, void* ctx)
 			"SIGIOT", "SIGBUS", "SIGFPE", "SIGKILL", "SIGUSR1", "SIGSEGV"};
 
 	crash_log(" ");
-	crash_log("========== Alyn SA-MP Mobile Crashed ==========");
+	crash_log("========== REDOVA ONLINE Crashed ==========");
 
 	logDeviceInfo();
 	logLastInfo();

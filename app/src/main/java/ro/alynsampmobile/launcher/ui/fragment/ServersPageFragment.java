@@ -110,7 +110,7 @@ public class ServersPageFragment extends Fragment {
                         // start game
                         try {
                             Intent intent = new Intent(requireActivity(), ro.alynsampmobile.game.SAMP.class);
-                            intent.putExtra("extra_check", "alynsampmobile1337");
+                            intent.putExtra("extra_check", "redovaonline1337");
                             requireActivity().startActivity(intent);
                         } catch (Exception e) {
                             e.printStackTrace();

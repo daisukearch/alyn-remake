@@ -35,5 +35,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Alyn SA-MP Mobile"
+rootProject.name = "REDOVA ONLINE"
 include(":app")

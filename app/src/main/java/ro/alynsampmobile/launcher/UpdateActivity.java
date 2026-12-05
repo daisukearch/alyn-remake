@@ -129,13 +129,13 @@ public class UpdateActivity extends AppCompatActivity {
                             CharacterDialog.show(UpdateActivity.this, () -> {
                                 prefs.edit().putBoolean(serverKey, true).apply();
                                 Intent loadingIntent = new Intent(UpdateActivity.this, LoadingActivity.class);
-                                loadingIntent.putExtra("extra_check", "alynsampmobile1337");
+                                loadingIntent.putExtra("extra_check", "redovaonline1337");
                                 startActivity(loadingIntent);
                                 finish();
                             });
                         } else {
                             Intent loadingIntent = new Intent(UpdateActivity.this, LoadingActivity.class);
-                            loadingIntent.putExtra("extra_check", "alynsampmobile1337");
+                            loadingIntent.putExtra("extra_check", "redovaonline1337");
                             startActivity(loadingIntent);
                             finish();
                         }

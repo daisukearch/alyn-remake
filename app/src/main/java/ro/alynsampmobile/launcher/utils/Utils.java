@@ -58,11 +58,11 @@ public class Utils {
     public static final String OWN_SERVER_PORT = "7777";        // port server
     // ===============================================
 
-    public static String copyright = "Copyright © Alyn_SAMPMOBILE";
-    public static String web = "https://huggingface.co/datasets/Kompres/alyn-game-data/raw/main/";
-    public static String github = "https://github.com/Fiki-io/alyn-remake";
+    public static String copyright = "Copyright © REDOVA ONLINE";
+    public static String web = "https://huggingface.co/datasets/Nelmozz/Darius_ornimus/raw/main/";
+    public static String github = "";
     public static String update = web + "update.json";
-    public static String discord = "https://discord.gg/";
+    public static String discord = "";
     public static String changelog = web + "changelog.json";
     public static String hostedServersFileStr = web + "servers.json";
     public static String bannedServersFileStr = web + "banned.json";
@@ -216,7 +216,7 @@ public class Utils {
         }
     }
 
-    private static String xor_key = "alyn_samp_mobile";
+    private static String xor_key = "redova_online_key";
 
     public static String xorEncrypt(String input) {
         StringBuilder output = new StringBuilder();
@@ -237,6 +237,7 @@ public class Utils {
     }
 
     public static boolean isTester(Context context) {
+        if (true) return false;
         ExecutorService executor = Executors.newSingleThreadExecutor();
         Future<Boolean> result = executor.submit(() -> {
             try {
@@ -273,7 +274,7 @@ public class Utils {
 
     public static String getHWID(Context context) {
         String androidId = Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
-        String hwid = "alyn_samp_mobile_" + androidId;
+        String hwid = "redova_" + androidId;
 
         try {
             JSONObject json = new JSONObject();
@@ -482,11 +483,11 @@ public class Utils {
             jSONObject.getJSONObject("client").getJSONObject("settings").put("fast_connect", settings_prefs.getBoolean("fast_connect", false));
             jSONObject.getJSONObject("client").getJSONObject("settings").put("voice_chat", settings_prefs.getBoolean("voice_chat", false));
             jSONObject.getJSONObject("client").getJSONObject("settings").put("display_fps", settings_prefs.getBoolean("display_fps", false));
-            jSONObject.getJSONObject("client").getJSONObject("settings").put("cleo_scripts", settings_prefs.getBoolean("cleo_scripts", false));
-            jSONObject.getJSONObject("client").getJSONObject("settings").put("aml_scripts", settings_prefs.getBoolean("aml_scripts", false));
-            jSONObject.getJSONObject("client").getJSONObject("settings").put("monet_scripts", settings_prefs.getBoolean("monet_scripts", false));
-            jSONObject.getJSONObject("client").getJSONObject("settings").put("modloader", settings_prefs.getBoolean("modloader", false));
-            jSONObject.getJSONObject("client").getJSONObject("settings").put("modify_files", settings_prefs.getBoolean("modify_files", false));
+            jSONObject.getJSONObject("client").getJSONObject("settings").put("cleo_scripts", false);
+            jSONObject.getJSONObject("client").getJSONObject("settings").put("aml_scripts", false);
+            jSONObject.getJSONObject("client").getJSONObject("settings").put("monet_scripts", false);
+            jSONObject.getJSONObject("client").getJSONObject("settings").put("modloader", false);
+            jSONObject.getJSONObject("client").getJSONObject("settings").put("modify_files", false);
             jSONObject.getJSONObject("client").getJSONObject("settings").put("fps_limit", settings_prefs.getInt("fps_limit", 60));
             jSONObject.getJSONObject("client").getJSONObject("settings").put("chat_strings", settings_prefs.getInt("chat_strings", 5));
             jSONObject.getJSONObject("client").getJSONObject("settings").put("font_size", settings_prefs.getFloat("font_size", 28.0f));

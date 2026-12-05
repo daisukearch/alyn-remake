@@ -204,7 +204,7 @@ public class ServerAdapter extends RecyclerView.Adapter<ServerAdapter.ViewHolder
                 // start game
                 try {
                     Intent intent = new Intent(activity, ro.alynsampmobile.game.SAMP.class);
-                    intent.putExtra("extra_check", "alynsampmobile1337");
+                    intent.putExtra("extra_check", "redovaonline1337");
                     activity.startActivity(intent);
                 } catch (Exception e) {
                     e.printStackTrace();

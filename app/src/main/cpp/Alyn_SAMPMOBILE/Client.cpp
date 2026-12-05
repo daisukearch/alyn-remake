@@ -43,7 +43,7 @@ void init_logger(const std::string& gameDir)
 		std::string path = gameDir + "logcat/client_" + dateTime + ".log";
 
 		// Create Android (logcat) sink
-		auto android_sink = std::make_shared<spdlog::sinks::android_sink_mt>("Alyn_SAMPMOBILE");
+		auto android_sink = std::make_shared<spdlog::sinks::android_sink_mt>("REDOVA_ONLINE");
 
 		// Create file sink
 		auto max_size = 1048576 * 10; // Max file size 10MB
@@ -52,7 +52,7 @@ void init_logger(const std::string& gameDir)
 
 		// Combine both sinks
 		std::vector<spdlog::sink_ptr> sinks{android_sink, file_sink};
-		auto logger = std::make_shared<spdlog::logger>("Alyn_SAMPMOBILE", sinks.begin(), sinks.end());
+		auto logger = std::make_shared<spdlog::logger>("REDOVA_ONLINE", sinks.begin(), sinks.end());
 
 		// Set log level and pattern
 		logger->set_level(spdlog::level::info);
@@ -62,7 +62,7 @@ void init_logger(const std::string& gameDir)
 		spdlog::set_default_logger(logger);
 	}
 	catch (const spdlog::spdlog_ex& ex) {
-		__android_log_print(ANDROID_LOG_ERROR, "Alyn_SAMPMOBILE", "Log initialization failed: %s", ex.what());
+		__android_log_print(ANDROID_LOG_ERROR, "REDOVA_ONLINE", "Log initialization failed: %s", ex.what());
 	}
 }
 
@@ -92,7 +92,7 @@ void Client::initialize(const std::string& gameDir, bool offlineMode)
 
 	init_logger(gameDir);
 
-	spdlog::info("Initializing Alyn_SAMPMOBILE client...");
+	spdlog::info("Initializing REDOVA_ONLINE client...");
 
 	java_vm = g_vm;
 	game_dir = gameDir;
@@ -272,7 +272,7 @@ void Client::initializeUI()
 
 jint JNI_OnLoad(JavaVM* vm, [[maybe_unused]] void* reserved)
 {
-	__android_log_print(ANDROID_LOG_INFO, "Alyn_SAMPMOBILE", "Alyn_SAMPMOBILE library loaded! Build time: " __DATE__ " " __TIME__);
+	__android_log_print(ANDROID_LOG_INFO, "REDOVA_ONLINE", "REDOVA_ONLINE library loaded! Build time: " __DATE__ " " __TIME__);
 
 	JNIEnv* env;
 	if (vm->GetEnv((void**) &env, JNI_VERSION_1_6) != JNI_OK) {

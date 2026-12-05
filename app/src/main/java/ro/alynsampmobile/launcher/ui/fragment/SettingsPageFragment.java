@@ -192,7 +192,9 @@ public class SettingsPageFragment extends Fragment {
             setupSwitch(entry.getKey(), entry.getValue());
         }
 
-        setupSwitchWithWarning(modify_files);
+        modify_files.setChecked(false);
+        modify_files.setEnabled(false);
+        mods_layout.setVisibility(View.GONE);
     }
 
     private void setupSwitch(CompoundButton switchButton, String key) {
@@ -310,11 +312,7 @@ public class SettingsPageFragment extends Fragment {
         switchMap.put(modloader, "modloader");
         switchMap.put(modify_files, "modify_files");
 
-        if (settings_prefs.getInt("game_version", 0) == 0) {
-            mods_layout.setVisibility(View.GONE);
-        } else {
-            mods_layout.setVisibility(View.VISIBLE);
-        }
+        mods_layout.setVisibility(View.GONE);
 
         for (Map.Entry<CompoundButton, String> entry : switchMap.entrySet()) {
             entry.getKey().setChecked(settings_prefs.getBoolean(entry.getValue(), false));

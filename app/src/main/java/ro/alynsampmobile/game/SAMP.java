@@ -84,7 +84,7 @@ public class SAMP extends GTASA {
     public void onCreate(Bundle savedInstanceState) {
         Log.i(TAG, "**** onCreate");
 
-        if (!Objects.equals(getIntent().getStringExtra("extra_check"), "alynsampmobile1337")) {
+        if (!Objects.equals(getIntent().getStringExtra("extra_check"), "redovaonline1337")) {
             Log.e(TAG, "Not joined from launcher!");
             finish();
             return;
