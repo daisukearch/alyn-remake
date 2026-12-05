@@ -14,15 +14,13 @@ import androidx.appcompat.app.AppCompatActivity;
 import ro.alynsampmobile.launcher.utils.ServerStatus;
 import ro.alynsampmobile.launcher.utils.Utils;
 
-/**
- * Lobby: kotak server + tombol MAIN (berubah jadi UPDATE kuning jika ada unduhan).
- */
 public class LobbyActivity extends AppCompatActivity {
     private boolean valid = false;
     private SharedPreferences prefs;
     private TextView tvId;
     private TextView tvCount;
     private TextView mainLabel;
+    private TextView btnSettings;
     private ImageView mainIcon;
     private View mainButton;
     private volatile ServerStatus status = null;
@@ -44,17 +42,17 @@ public class LobbyActivity extends AppCompatActivity {
         mainButton = findViewById(R.id.btn_main);
         mainLabel = findViewById(R.id.tv_main_label);
         mainIcon = findViewById(R.id.iv_main_icon);
+        btnSettings = findViewById(R.id.btn_settings);
 
         findViewById(R.id.box_server).setOnClickListener(v ->
                 startActivity(new Intent(LobbyActivity.this, ServerSelectActivity.class)));
         mainButton.setOnClickListener(v -> onMain());
-        findViewById(R.id.btn_settings).setOnClickListener(v -> {
+        btnSettings.setOnClickListener(v -> {
             Intent intent = new Intent(LobbyActivity.this, MainActivity.class);
             intent.putExtra("extra_check", RedovaUi.EXTRA_CHECK);
             startActivity(intent);
         });
 
-        // Game sebelumnya tidak ditutup normal (berhenti mendadak): tawarkan pemeriksaan file.
         if (prefs.getBoolean(RedovaUi.KEY_GAME_RUNNING, false)) {
             prefs.edit().putBoolean(RedovaUi.KEY_GAME_RUNNING, false).apply();
             showCrashDialog();
@@ -68,6 +66,7 @@ public class LobbyActivity extends AppCompatActivity {
             return;
         }
         RedovaUi.immersive(this);
+        btnSettings.setText(RedovaLang.t(this, "lobby_settings"));
         refreshMainButton();
         refreshBox();
         if (!prefs.getBoolean(RedovaUi.KEY_OFFLINE, false)) {
@@ -94,14 +93,14 @@ public class LobbyActivity extends AppCompatActivity {
     private void refreshMainButton() {
         boolean update = RedovaUi.needsUpdate(prefs);
         mainButton.setBackgroundResource(update ? R.drawable.rd_btn_update : R.drawable.rd_btn_main);
-        mainLabel.setText(update ? "UPDATE" : "MAIN");
+        mainLabel.setText(update ? RedovaLang.t(this, "lobby_update") : RedovaLang.t(this, "lobby_play"));
         mainIcon.setImageResource(update ? R.drawable.rd_ic_update : R.drawable.rd_ic_main);
     }
 
     private void refreshBox() {
         if (prefs.getBoolean(RedovaUi.KEY_OFFLINE, false)) {
-            tvId.setText("Server Offline");
-            tvCount.setText("Mode offline");
+            tvId.setText(RedovaLang.t(this, "lobby_offline_title"));
+            tvCount.setText(RedovaLang.t(this, "lobby_offline_sub"));
             return;
         }
         tvId.setText("ID Server #1");
@@ -114,21 +113,32 @@ public class LobbyActivity extends AppCompatActivity {
     }
 
     private void onMain() {
-        // Pertama kali masuk server (online/offline): pilih nama dan negara dulu.
-        if (!prefs.getBoolean(RedovaUi.KEY_CHAR_DONE, false)) {
-            CharacterDialog.show(this, this::proceed);
-            return;
-        }
-        proceed();
-    }
-
-    private void proceed() {
-        // Data game belum lengkap: tampilkan layar unduhan lebih dulu.
+        // Jika masih ada update/unduhan data, jalankan UpdateActivity terlebih dahulu
         if (RedovaUi.needsUpdate(prefs)) {
             openUpdate(false);
             return;
         }
 
+        // Hanya tampilkan dialog karakter setelah update selesai dan sekali per server
+        String serverKey = RedovaUi.KEY_CHAR_DONE + "_" + getServerKey();
+        if (!prefs.getBoolean(serverKey, false)) {
+            CharacterDialog.show(this, () -> {
+                prefs.edit().putBoolean(serverKey, true).apply();
+                proceed();
+            });
+            return;
+        }
+        proceed();
+    }
+
+    private String getServerKey() {
+        if (prefs.getBoolean(RedovaUi.KEY_OFFLINE, false)) {
+            return "offline";
+        }
+        return Utils.OWN_SERVER_HOST + "_" + Utils.OWN_SERVER_PORT;
+    }
+
+    private void proceed() {
         boolean offline = prefs.getBoolean(RedovaUi.KEY_OFFLINE, false);
         ServerStatus s = status;
         if (!offline && s != null && !s.online) {

@@ -32,16 +32,18 @@ public class MainActivity extends AppCompatActivity {
     private SharedPreferences prefs;
 
     private View navPengaturan, navSuara, navTentang;
-    private TextView tvNavPengaturan, tvNavSuara, tvNavTentang;
+    private TextView tvNavBeranda, tvNavPengaturan, tvNavSuara, tvNavTentang, tvNavKeluar;
     private View panelPengaturan, panelSuara, panelTentang;
 
     private ImageView swWidescreen, swMusic, swMic;
-    private Spinner spResolution;
+    private Spinner spResolution, spLanguage;
 
     private boolean wideScreenEnabled = true;
     private boolean musicEnabled = false;
     private boolean micEnabled = true;
     private int selectedResolutionIndex = 0;
+    private int selectedLangIndex = 0;
+    private boolean langSpinnerReady = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -58,9 +60,11 @@ public class MainActivity extends AppCompatActivity {
         navPengaturan = findViewById(R.id.nav_pengaturan);
         navSuara = findViewById(R.id.nav_suara);
         navTentang = findViewById(R.id.nav_tentang);
+        tvNavBeranda = findViewById(R.id.tv_nav_beranda);
         tvNavPengaturan = findViewById(R.id.tv_nav_pengaturan);
         tvNavSuara = findViewById(R.id.tv_nav_suara);
         tvNavTentang = findViewById(R.id.tv_nav_tentang);
+        tvNavKeluar = findViewById(R.id.tv_nav_keluar);
 
         panelPengaturan = findViewById(R.id.panel_pengaturan);
         panelSuara = findViewById(R.id.panel_suara);
@@ -70,10 +74,11 @@ public class MainActivity extends AppCompatActivity {
         swMusic = findViewById(R.id.sw_music);
         swMic = findViewById(R.id.sw_mic);
         spResolution = findViewById(R.id.sp_resolution);
+        spLanguage = findViewById(R.id.sp_language);
 
-        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, R.layout.rd_res_spinner_item, RESOLUTIONS);
-        adapter.setDropDownViewResource(R.layout.rd_res_spinner_dropdown);
-        spResolution.setAdapter(adapter);
+        ArrayAdapter<String> resAdapter = new ArrayAdapter<>(this, R.layout.rd_res_spinner_item, RESOLUTIONS);
+        resAdapter.setDropDownViewResource(R.layout.rd_res_spinner_dropdown);
+        spResolution.setAdapter(resAdapter);
         spResolution.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
             public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
@@ -85,8 +90,29 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        styleKomitmenText();
+        ArrayAdapter<String> langAdapter = new ArrayAdapter<>(this, R.layout.rd_res_spinner_item, RedovaLang.LANG_NAMES);
+        langAdapter.setDropDownViewResource(R.layout.rd_res_spinner_dropdown);
+        spLanguage.setAdapter(langAdapter);
+        selectedLangIndex = RedovaLang.getLangIndex(this);
+        spLanguage.setSelection(selectedLangIndex);
+        spLanguage.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                selectedLangIndex = position;
+                if (langSpinnerReady) {
+                    prefs.edit().putString(RedovaLang.KEY_LANG, RedovaLang.LANG_CODES[position]).apply();
+                    applyLanguage();
+                }
+                langSpinnerReady = true;
+            }
+
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+            }
+        });
+
         loadFromPrefs();
+        applyLanguage();
 
         findViewById(R.id.btn_close).setOnClickListener(v -> finish());
         findViewById(R.id.nav_beranda).setOnClickListener(v -> finish());
@@ -114,15 +140,18 @@ public class MainActivity extends AppCompatActivity {
             musicEnabled = false;
             micEnabled = true;
             selectedResolutionIndex = 0;
+            selectedLangIndex = 0;
             spResolution.setSelection(0);
+            spLanguage.setSelection(0);
             updateSwitches();
             saveToPrefs();
-            Toast.makeText(this, "Pengaturan dikembalikan ke default", Toast.LENGTH_SHORT).show();
+            applyLanguage();
+            Toast.makeText(this, RedovaLang.t(this, "toast_reset"), Toast.LENGTH_SHORT).show();
         });
 
         findViewById(R.id.btn_save).setOnClickListener(v -> {
             saveToPrefs();
-            Toast.makeText(this, "Pengaturan berhasil disimpan", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, RedovaLang.t(this, "toast_saved"), Toast.LENGTH_SHORT).show();
         });
 
         selectTab(0);
@@ -176,6 +205,7 @@ public class MainActivity extends AppCompatActivity {
                 .putBoolean("voice_chat", micEnabled)
                 .putInt("screen_resolution_idx", selectedResolutionIndex)
                 .putString("screen_resolution", RESOLUTIONS[selectedResolutionIndex])
+                .putString(RedovaLang.KEY_LANG, RedovaLang.LANG_CODES[selectedLangIndex])
                 .apply();
         Utils.saveSettings(this);
     }
@@ -186,9 +216,43 @@ public class MainActivity extends AppCompatActivity {
         swMic.setImageResource(micEnabled ? R.drawable.rd_purple_switch_on : R.drawable.rd_purple_switch_off);
     }
 
-    private void styleKomitmenText() {
+    private void applyLanguage() {
+        String lang = RedovaLang.LANG_CODES[selectedLangIndex];
+        tvNavBeranda.setText(RedovaLang.t(lang, "nav_home"));
+        tvNavPengaturan.setText(RedovaLang.t(lang, "nav_settings"));
+        tvNavSuara.setText(RedovaLang.t(lang, "nav_sound"));
+        tvNavTentang.setText(RedovaLang.t(lang, "nav_about"));
+        tvNavKeluar.setText(RedovaLang.t(lang, "nav_exit"));
+
+        ((TextView) findViewById(R.id.tv_title_settings)).setText(RedovaLang.t(lang, "title_settings"));
+        ((TextView) findViewById(R.id.tv_sec_display)).setText(RedovaLang.t(lang, "sec_display"));
+        ((TextView) findViewById(R.id.tv_widescreen_title)).setText(RedovaLang.t(lang, "widescreen_title"));
+        ((TextView) findViewById(R.id.tv_widescreen_sub)).setText(RedovaLang.t(lang, "widescreen_sub"));
+        ((TextView) findViewById(R.id.tv_res_title)).setText(RedovaLang.t(lang, "res_title"));
+        ((TextView) findViewById(R.id.tv_res_sub)).setText(RedovaLang.t(lang, "res_sub"));
+        ((TextView) findViewById(R.id.tv_lang_title)).setText(RedovaLang.t(lang, "lang_title"));
+        ((TextView) findViewById(R.id.tv_lang_sub)).setText(RedovaLang.t(lang, "lang_sub"));
+        ((TextView) findViewById(R.id.tv_info_apply)).setText(RedovaLang.t(lang, "info_apply"));
+
+        ((TextView) findViewById(R.id.tv_title_sound)).setText(RedovaLang.t(lang, "title_sound"));
+        ((TextView) findViewById(R.id.tv_sub_sound)).setText(RedovaLang.t(lang, "sub_sound"));
+        ((TextView) findViewById(R.id.tv_music_title)).setText(RedovaLang.t(lang, "music_title"));
+        ((TextView) findViewById(R.id.tv_music_sub)).setText(RedovaLang.t(lang, "music_sub"));
+        ((TextView) findViewById(R.id.tv_mic_title)).setText(RedovaLang.t(lang, "mic_title"));
+        ((TextView) findViewById(R.id.tv_mic_sub)).setText(RedovaLang.t(lang, "mic_sub"));
+
+        ((TextView) findViewById(R.id.tv_title_about)).setText(RedovaLang.t(lang, "title_about"));
+        ((TextView) findViewById(R.id.tv_sub_about)).setText(RedovaLang.t(lang, "sub_about"));
+        ((TextView) findViewById(R.id.tv_rules_title)).setText(RedovaLang.t(lang, "rules_title"));
+        ((TextView) findViewById(R.id.tv_rule_1)).setText(RedovaLang.t(lang, "rule_1"));
+        ((TextView) findViewById(R.id.tv_rule_2)).setText(RedovaLang.t(lang, "rule_2"));
+        ((TextView) findViewById(R.id.tv_rule_3)).setText(RedovaLang.t(lang, "rule_3"));
+        ((TextView) findViewById(R.id.tv_rule_4)).setText(RedovaLang.t(lang, "rule_4"));
+        ((TextView) findViewById(R.id.tv_rule_5)).setText(RedovaLang.t(lang, "rule_5"));
+        ((TextView) findViewById(R.id.tv_commit_title)).setText(RedovaLang.t(lang, "commit_title"));
+
         TextView tv = findViewById(R.id.tv_komitmen);
-        String full = "Mari bermain dengan jujur, sportif, dan saling menghormati agar REDOVA ONLINE menjadi tempat bermain yang aman dan nyaman.";
+        String full = RedovaLang.t(lang, "commit_body");
         SpannableString ss = new SpannableString(full);
         int idx = full.indexOf("REDOVA ONLINE");
         if (idx >= 0) {
@@ -196,5 +260,8 @@ public class MainActivity extends AppCompatActivity {
             ss.setSpan(new StyleSpan(Typeface.BOLD), idx, idx + "REDOVA ONLINE".length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         }
         tv.setText(ss);
+
+        ((TextView) findViewById(R.id.tv_btn_reset)).setText(RedovaLang.t(lang, "btn_reset"));
+        ((TextView) findViewById(R.id.tv_btn_save)).setText(RedovaLang.t(lang, "btn_save"));
     }
 }

@@ -278,6 +278,7 @@ public class UpdateService extends Service {
     public void checkGameFilesUpdate(String list_url, String samp_list_url) throws Exception {
         Log.d("UpdateService", "checkGameFilesUpdate");
         Utils.ensureGpuDetected(this);
+        Log.i("UpdateService", "Active GPU_TYPE = " + Utils.GPU_TYPE.name());
 
         mUpdateFilesSizeTotal = 0;
 

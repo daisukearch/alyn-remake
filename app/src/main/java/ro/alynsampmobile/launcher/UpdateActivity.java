@@ -5,15 +5,21 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.SharedPreferences;
+import android.media.MediaPlayer;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
+import android.os.Looper;
 import android.os.Message;
 import android.os.Messenger;
 import android.os.RemoteException;
 import android.util.Log;
+import android.view.View;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.NonNull;
@@ -34,6 +40,15 @@ public class UpdateActivity extends AppCompatActivity {
     public UpdateMode mUpdateMode = UpdateMode.Undefined;
 
     private boolean mIsStartingUpdate;
+
+    private View btnMusicToggle;
+    private ImageView ivMusicToggle;
+    private TextView tvMusicToggle;
+    private MediaPlayer mediaPlayer;
+    private final Handler musicHandler = new Handler(Looper.getMainLooper());
+    private boolean musicSettingEnabled = false;
+    private boolean musicPlaying = true;
+    private boolean musicScheduled = false;
 
     public enum UpdateMode {
         Undefined,
@@ -78,10 +93,8 @@ public class UpdateActivity extends AppCompatActivity {
     private final class IncomingHandler extends Handler {
         @SuppressLint("SetTextI18n")
         public void handleMessage(@NonNull Message msg) {
-            // Log.i("UpdateActivity", "handleMessage -> " + msg.what);
             switch (msg.what) {
                 case 1:
-                    Log.i("UpdateActivity", "UpdateService.UPDATE_GAME");
                     if (msg.getData().getBoolean(NotificationCompat.CATEGORY_STATUS, false)) {
                         Message outMsg = Message.obtain(null, 2);
                         outMsg.replyTo = mMessenger;
@@ -96,16 +109,30 @@ public class UpdateActivity extends AppCompatActivity {
                     }
                     break;
                 case 2:
-                    Log.i("UpdateActivity", "UpdateService.FINISH_UPDATE_GAME");
                     resetProgress(true, 100, 100);
-                    ((MaterialTextView) findViewById(R.id.update_state)).setText("Pembaruan selesai");
+                    ((MaterialTextView) findViewById(R.id.update_state)).setText(RedovaLang.t(UpdateActivity.this, "upd_done"));
+                    stopMusic();
                     if (msg.getData().getBoolean(NotificationCompat.CATEGORY_STATUS, false)) {
-                        getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit()
+                        SharedPreferences prefs = getSharedPreferences("samp_settings", Context.MODE_PRIVATE);
+                        prefs.edit()
                                 .putBoolean("game_files_required", false)
                                 .putBoolean("game_data_ok", true).apply();
+
+                        String serverKey = RedovaUi.KEY_CHAR_DONE + "_" + (prefs.getBoolean(RedovaUi.KEY_OFFLINE, false)
+                                ? "offline" : Utils.OWN_SERVER_HOST + "_" + Utils.OWN_SERVER_PORT);
+
                         if (getIntent().getBooleanExtra("repair", false)) {
                             Toast.makeText(UpdateActivity.this, "Pemeriksaan file selesai. Tekan MAIN untuk bermain.", Toast.LENGTH_LONG).show();
                             finish();
+                        } else if (!prefs.getBoolean(serverKey, false)) {
+                            // Tampilkan KARAKTER INFO setelah update selesai (sekali per server)
+                            CharacterDialog.show(UpdateActivity.this, () -> {
+                                prefs.edit().putBoolean(serverKey, true).apply();
+                                Intent loadingIntent = new Intent(UpdateActivity.this, LoadingActivity.class);
+                                loadingIntent.putExtra("extra_check", "alynsampmobile1337");
+                                startActivity(loadingIntent);
+                                finish();
+                            });
                         } else {
                             Intent loadingIntent = new Intent(UpdateActivity.this, LoadingActivity.class);
                             loadingIntent.putExtra("extra_check", "alynsampmobile1337");
@@ -118,9 +145,7 @@ public class UpdateActivity extends AppCompatActivity {
                     }
                     break;
                 case 4:
-                    Log.i("UpdateActivity", "UpdateService.UPDATE_STATUS");
                     String statusName = msg.getData().getString(NotificationCompat.CATEGORY_STATUS, "");
-                    Log.i("UpdateActivity", "statusname = " + statusName);
                     if (statusName.length() >= 2) {
                         switch (UpdateStatus.valueOf(statusName)) {
                             case Undefined:
@@ -137,7 +162,7 @@ public class UpdateActivity extends AppCompatActivity {
                                 break;
                             case CheckUpdate:
                             case DownloadGame:
-                                ((MaterialTextView) findViewById(R.id.update_state)).setText("Memperbarui game");
+                                ((MaterialTextView) findViewById(R.id.update_state)).setText(RedovaLang.t(UpdateActivity.this, "upd_game"));
                                 if (msg.getData().getBoolean("withProgress", false)) {
                                     long total = msg.getData().getLong("total", 0);
                                     long current = msg.getData().getLong("current", 0);
@@ -146,14 +171,15 @@ public class UpdateActivity extends AppCompatActivity {
                                     progressBar.setMax((int) (total / 1000));
                                     progressBar.setProgress((int) (current / 1000));
                                     ((MaterialTextView) findViewById(R.id.progress)).setText((((long) 100) * current) / (total + 1) + "%");
-                                    ((android.widget.TextView) findViewById(R.id.tv_count)).setText("Mengunduh: " + ((100L * current) / (total + 1)) + "%");
-                                    ((android.widget.TextView) findViewById(R.id.tv_bytes)).setText(RedovaUi.mb(current) + " dari " + RedovaUi.mb(total));
+                                    ((TextView) findViewById(R.id.tv_count)).setText(((100L * current) / (total + 1)) + "%");
+                                    ((TextView) findViewById(R.id.tv_bytes)).setText(RedovaUi.mb(current) + " / " + RedovaUi.mb(total));
                                     ((MaterialTextView) findViewById(R.id.filename)).setText("");
                                     ((MaterialTextView) findViewById(R.id.size)).setText("");
                                 }
                                 break;
                             case DownloadGameFiles:
-                                ((MaterialTextView) findViewById(R.id.update_state)).setText("Memperbarui file");
+                                scheduleMusicAfter3Seconds();
+                                ((MaterialTextView) findViewById(R.id.update_state)).setText(RedovaLang.t(UpdateActivity.this, "upd_files"));
                                 if (msg.getData().getBoolean("withProgress", false)) {
                                     long total = msg.getData().getLong("total", 0);
                                     long current = msg.getData().getLong("current", 0);
@@ -166,20 +192,17 @@ public class UpdateActivity extends AppCompatActivity {
                                     progressBar.setMax((int) (total / 1000));
                                     progressBar.setProgress((int) (current / 1000));
                                     ((MaterialTextView) findViewById(R.id.progress)).setText((((long) 100) * current) / (total + 1) + "%");
-                                    ((android.widget.TextView) findViewById(R.id.tv_count)).setText("Mengunduh: " + ((100L * current) / (total + 1)) + "%");
-                                    ((android.widget.TextView) findViewById(R.id.tv_bytes)).setText(RedovaUi.mb(current) + " dari " + RedovaUi.mb(total));
+                                    ((TextView) findViewById(R.id.tv_bytes)).setText(RedovaUi.mb(current) + " / " + RedovaUi.mb(total));
                                     ((MaterialTextView) findViewById(R.id.filename)).setText(filename);
                                     ((MaterialTextView) findViewById(R.id.size)).setText(Utils.convertBytesToString(current) + " / " + Utils.convertBytesToString(total));
-                                    ((android.widget.TextView) findViewById(R.id.tv_count)).setText("Mengunduh: " + currentfile + " dari " + totalfiles + " file (" + ((100L * current) / (total + 1)) + "%)");
-
-                                    Log.i("UpdateActivity", '[' + filename + "] total = " + total + " | current = " + current + " + " + (((long) 100) * current) / (total + 1) + "%");
+                                    ((TextView) findViewById(R.id.tv_count)).setText(currentfile + " / " + totalfiles + " (" + ((100L * current) / (total + 1)) + "%)");
                                 }
                                 break;
                         }
                     }
                     break;
                 case 9:
-                    Log.e("UpdateActivity", "UpdateActivity -> UpdateService.UPDATE_STATUS_ERROR");
+                    stopMusic();
                     try {
                         new AlertDialog.Builder(UpdateActivity.this)
                                 .setTitle("Pembaruan")
@@ -201,8 +224,73 @@ public class UpdateActivity extends AppCompatActivity {
         }
     }
 
+    private void scheduleMusicAfter3Seconds() {
+        if (!musicSettingEnabled || musicScheduled) {
+            return;
+        }
+        musicScheduled = true;
+        musicHandler.postDelayed(() -> {
+            if (!isFinishing() && musicSettingEnabled && musicPlaying) {
+                startMusic();
+            }
+        }, 3000L);
+    }
+
+    private void startMusic() {
+        try {
+            if (mediaPlayer == null) {
+                mediaPlayer = MediaPlayer.create(this, R.raw.devil);
+                if (mediaPlayer != null) {
+                    mediaPlayer.setLooping(true);
+                }
+            }
+            if (mediaPlayer != null && !mediaPlayer.isPlaying()) {
+                mediaPlayer.start();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void pauseMusic() {
+        try {
+            if (mediaPlayer != null && mediaPlayer.isPlaying()) {
+                mediaPlayer.pause();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void stopMusic() {
+        musicHandler.removeCallbacksAndMessages(null);
+        try {
+            if (mediaPlayer != null) {
+                if (mediaPlayer.isPlaying()) {
+                    mediaPlayer.stop();
+                }
+                mediaPlayer.release();
+                mediaPlayer = null;
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void updateMusicPillUi() {
+        if (!musicSettingEnabled) {
+            btnMusicToggle.setVisibility(View.GONE);
+            return;
+        }
+        btnMusicToggle.setVisibility(View.VISIBLE);
+        ivMusicToggle.setImageResource(musicPlaying ? R.drawable.rd_ic_music : R.drawable.rd_ic_sound_off);
+        tvMusicToggle.setText(musicPlaying ? RedovaLang.t(this, "on") : RedovaLang.t(this, "off"));
+        tvMusicToggle.setTextColor(musicPlaying ? 0xFFFFFFFF : 0xFFC3CCDA);
+    }
+
     protected void onDestroy() {
         super.onDestroy();
+        stopMusic();
         unbindService(mConnection);
     }
 
@@ -214,8 +302,28 @@ public class UpdateActivity extends AppCompatActivity {
         RedovaUi.immersive(this);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
+        SharedPreferences prefs = getSharedPreferences(RedovaUi.PREFS, Context.MODE_PRIVATE);
+        musicSettingEnabled = prefs.getBoolean("game_music", false);
+        musicPlaying = musicSettingEnabled;
+
+        btnMusicToggle = findViewById(R.id.btn_music_toggle);
+        ivMusicToggle = findViewById(R.id.iv_music_toggle);
+        tvMusicToggle = findViewById(R.id.tv_music_toggle);
+        updateMusicPillUi();
+
+        btnMusicToggle.setOnClickListener(v -> {
+            musicPlaying = !musicPlaying;
+            updateMusicPillUi();
+            if (musicPlaying) {
+                startMusic();
+            } else {
+                pauseMusic();
+            }
+        });
+
         resetProgress(false, 0, 0);
-        ((MaterialTextView) findViewById(R.id.update_state)).setText("Menyiapkan...");
+        ((MaterialTextView) findViewById(R.id.update_state)).setText(RedovaLang.t(this, "upd_prep"));
+        ((TextView) findViewById(R.id.tv_update_wait)).setText(RedovaLang.t(this, "upd_wait"));
 
         ((MaterialTextView) findViewById(R.id.ahahaha)).setText(Utils.copyright);
 
@@ -248,17 +356,7 @@ public class UpdateActivity extends AppCompatActivity {
     @Override
     public void onBackPressed() {
         super.onBackPressed();
-        quitApp();
-    }
-
-    private long quit_time = 0;
-
-    public void quitApp() {
-        if ((System.currentTimeMillis() - quit_time) > 2000) {
-            Toast.makeText(this, "Tekan sekali lagi untuk keluar.", Toast.LENGTH_LONG).show();
-            quit_time = System.currentTimeMillis();
-        } else {
-            finish();
-        }
+        startActivity(new Intent(this, MainActivity.class));
+        finish();
     }
 }

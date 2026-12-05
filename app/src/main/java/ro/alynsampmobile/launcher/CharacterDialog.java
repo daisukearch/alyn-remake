@@ -17,10 +17,6 @@ import android.widget.Spinner;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/**
- * Panel "Character Information": pilih nama dan negara. Muncul saat pertama kali masuk server
- * (online maupun offline), dan bisa dibuka lagi dari layar pilih server.
- */
 public final class CharacterDialog {
     public interface Callback {
         void onSaved();
@@ -54,11 +50,22 @@ public final class CharacterDialog {
             window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         }
 
+        final TextView title = dialog.findViewById(R.id.char_title);
+        final TextView labelName = dialog.findViewById(R.id.char_label_name);
+        final TextView labelCountry = dialog.findViewById(R.id.char_label_country);
         final EditText name = dialog.findViewById(R.id.char_name);
         final TextView counter = dialog.findViewById(R.id.char_counter);
         final Spinner country = dialog.findViewById(R.id.char_country);
+        final TextView btnSelect = dialog.findViewById(R.id.char_select);
+        final TextView btnCancel = dialog.findViewById(R.id.char_cancel);
 
-        // hanya karakter yang boleh dipakai di nickname SA-MP
+        title.setText(RedovaLang.t(activity, "char_title"));
+        labelName.setText(RedovaLang.t(activity, "char_name"));
+        name.setHint(RedovaLang.t(activity, "char_hint"));
+        labelCountry.setText(RedovaLang.t(activity, "char_country"));
+        btnSelect.setText(RedovaLang.t(activity, "char_confirm"));
+        btnCancel.setText(RedovaLang.t(activity, "char_back"));
+
         name.setFilters(new InputFilter[]{
                 new InputFilter.LengthFilter(20),
                 (source, start, end, dest, dstart, dend) -> {
@@ -105,10 +112,10 @@ public final class CharacterDialog {
             }
         }
 
-        dialog.findViewById(R.id.char_select).setOnClickListener(v -> {
+        btnSelect.setOnClickListener(v -> {
             String value = name.getText().toString().trim();
             if (value.isEmpty()) {
-                Toast.makeText(activity, "Masukkan nama karakter terlebih dahulu.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, RedovaLang.t(activity, "char_empty"), Toast.LENGTH_SHORT).show();
                 return;
             }
             prefs.edit()
@@ -121,7 +128,7 @@ public final class CharacterDialog {
                 callback.onSaved();
             }
         });
-        dialog.findViewById(R.id.char_cancel).setOnClickListener(v -> dialog.dismiss());
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
 
         dialog.show();
         if (dialog.getWindow() != null) {
