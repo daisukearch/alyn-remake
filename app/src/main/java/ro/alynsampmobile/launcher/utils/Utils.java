@@ -9,6 +9,14 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.util.Base64;
+import android.util.Log;
+
+import javax.microedition.khronos.egl.EGL10;
+import javax.microedition.khronos.egl.EGLConfig;
+import javax.microedition.khronos.egl.EGLContext;
+import javax.microedition.khronos.egl.EGLDisplay;
+import javax.microedition.khronos.egl.EGLSurface;
+import javax.microedition.khronos.opengles.GL10;
 
 import androidx.appcompat.app.AlertDialog;
 
@@ -72,6 +80,98 @@ public class Utils {
     }
 
     public static GPUType GPU_TYPE = GPUType.NONE;
+
+    public static GPUType detectGpuFromGL(String renderer, String extensions) {
+        String r = renderer != null ? renderer.toLowerCase() : "";
+        String ext = extensions != null ? extensions.toLowerCase() : "";
+
+        if (r.contains("adreno") || r.contains("qualcomm")) {
+            return GPUType.DXT;
+        }
+        if (r.contains("powervr") || r.contains("rogue") || r.contains("sgx") || r.contains("imagination") || r.contains("bxm")) {
+            return GPUType.PVR;
+        }
+        if (r.contains("mali")) {
+            return GPUType.ETC;
+        }
+        if (r.contains("tegra") || r.contains("nvidia")) {
+            return GPUType.DXT;
+        }
+
+        if (ext.contains("gl_img_texture_compression_pvrtc")) {
+            return GPUType.PVR;
+        }
+        if (ext.contains("gl_amd_compressed_atc_texture")
+                || ext.contains("gl_ext_texture_compression_dxt1")
+                || ext.contains("gl_ext_texture_compression_s3tc")) {
+            return GPUType.DXT;
+        }
+        return GPUType.ETC;
+    }
+
+    public static void saveDetectedGpu(Context context, GPUType type) {
+        if (context == null || type == null || type == GPUType.NONE) return;
+        GPU_TYPE = type;
+        context.getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
+                .edit()
+                .putString("detected_gpu", type.name())
+                .apply();
+    }
+
+    public static GPUType ensureGpuDetected(Context context) {
+        if (GPU_TYPE != GPUType.NONE) {
+            return GPU_TYPE;
+        }
+        if (context != null) {
+            String saved = context.getSharedPreferences("samp_settings", Context.MODE_PRIVATE)
+                    .getString("detected_gpu", "");
+            if (!saved.isEmpty()) {
+                try {
+                    GPU_TYPE = GPUType.valueOf(saved);
+                    if (GPU_TYPE != GPUType.NONE) {
+                        return GPU_TYPE;
+                    }
+                } catch (IllegalArgumentException ignored) {
+                }
+            }
+        }
+
+        EGL10 egl = (EGL10) EGLContext.getEGL();
+        EGLDisplay display = egl.eglGetDisplay(EGL10.EGL_DEFAULT_DISPLAY);
+        if (display != null && display != EGL10.EGL_NO_DISPLAY) {
+            int[] version = new int[2];
+            if (egl.eglInitialize(display, version)) {
+                EGLConfig[] configs = new EGLConfig[1];
+                int[] numConfig = new int[1];
+                int[] configSpec = {
+                        EGL10.EGL_RENDERABLE_TYPE, 4,
+                        EGL10.EGL_SURFACE_TYPE, EGL10.EGL_PBUFFER_BIT,
+                        EGL10.EGL_NONE
+                };
+                if (egl.eglChooseConfig(display, configSpec, configs, 1, numConfig) && numConfig[0] > 0) {
+                    int[] contextAttribs = {0x3098, 2, EGL10.EGL_NONE};
+                    EGLContext eglContext = egl.eglCreateContext(display, configs[0], EGL10.EGL_NO_CONTEXT, contextAttribs);
+                    int[] surfAttribs = {EGL10.EGL_WIDTH, 1, EGL10.EGL_HEIGHT, 1, EGL10.EGL_NONE};
+                    EGLSurface surface = egl.eglCreatePbufferSurface(display, configs[0], surfAttribs);
+                    if (eglContext != null && eglContext != EGL10.EGL_NO_CONTEXT
+                            && surface != null && surface != EGL10.EGL_NO_SURFACE) {
+                        egl.eglMakeCurrent(display, surface, surface, eglContext);
+                        GL10 gl = (GL10) eglContext.getGL();
+                        String renderer = gl.glGetString(GL10.GL_RENDERER);
+                        String extensions = gl.glGetString(GL10.GL_EXTENSIONS);
+                        GPUType detected = detectGpuFromGL(renderer, extensions);
+                        Log.i("Utils", "EGL GPU detected: " + detected + " (Renderer: " + renderer + ")");
+                        saveDetectedGpu(context, detected);
+                        egl.eglMakeCurrent(display, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_SURFACE, EGL10.EGL_NO_CONTEXT);
+                    }
+                    if (surface != null && surface != EGL10.EGL_NO_SURFACE) egl.eglDestroySurface(display, surface);
+                    if (eglContext != null && eglContext != EGL10.EGL_NO_CONTEXT) egl.eglDestroyContext(display, eglContext);
+                }
+                egl.eglTerminate(display);
+            }
+        }
+        return GPU_TYPE;
+    }
 
     public static boolean appStatus() {
         if (true) return true; // mode server sendiri: tidak memakai status/kill-switch dari server luar
