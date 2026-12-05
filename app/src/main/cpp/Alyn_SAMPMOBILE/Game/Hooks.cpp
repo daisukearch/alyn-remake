@@ -1,3 +1,4 @@
+#include <unistd.h>
 #include <sys/sysinfo.h>
 #include <EGL/egl.h>
 
@@ -253,7 +254,25 @@ DECL_HOOK(int, CGame_InitialiseRenderWare)
 	spdlog::info("Initializing samp texture database...");
 
 	int result = CGame_InitialiseRenderWare();
-	sa::TextureDatabaseRuntime::Load("samp", false, sa::DF_ETC);
+	{
+		std::string sampDir = std::string(Client::gameDir()) + "texdb/samp/";
+		sa::TextureDatabaseFormat sampFmt = sa::DF_Default;
+		if (access((sampDir + "samp.etc.toc").c_str(), F_OK) == 0) {
+			sampFmt = sa::DF_ETC;
+		} else if (access((sampDir + "samp.pvr.toc").c_str(), F_OK) == 0) {
+			sampFmt = sa::DF_PVR;
+		} else if (access((sampDir + "samp.dxt.toc").c_str(), F_OK) == 0) {
+			sampFmt = sa::DF_DXT;
+		} else if (access((sampDir + "samp.unc.toc").c_str(), F_OK) == 0) {
+			sampFmt = sa::DF_UNC;
+		}
+		if (access((sampDir + "samp.txt").c_str(), F_OK) == 0 && sampFmt != sa::DF_Default) {
+			spdlog::info("Loading samp texdb with format {}", (int)sampFmt);
+			sa::TextureDatabaseRuntime::Load("samp", false, sampFmt);
+		} else {
+			spdlog::warn("texdb/samp missing, skipping samp texture database load");
+		}
+	}
 	Client::initializeUI();
 	return result;
 }

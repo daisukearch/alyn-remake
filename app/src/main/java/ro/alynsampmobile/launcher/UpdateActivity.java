@@ -161,9 +161,14 @@ public class UpdateActivity extends AppCompatActivity {
                                 }
                                 break;
                             case CheckUpdate:
+                                ((MaterialTextView) findViewById(R.id.update_state)).setText(RedovaLang.t(UpdateActivity.this, "upd_prep"));
+                                break;
                             case DownloadGame:
                                 ((MaterialTextView) findViewById(R.id.update_state)).setText(RedovaLang.t(UpdateActivity.this, "upd_game"));
                                 if (msg.getData().getBoolean("withProgress", false)) {
+                                    if (msg.getData().getLong("total", 0) > 0) {
+                                        onActualDownloadStarted();
+                                    }
                                     long total = msg.getData().getLong("total", 0);
                                     long current = msg.getData().getLong("current", 0);
                                     ProgressBar progressBar = findViewById(R.id.progressBar);
@@ -178,9 +183,11 @@ public class UpdateActivity extends AppCompatActivity {
                                 }
                                 break;
                             case DownloadGameFiles:
-                                scheduleMusicAfter3Seconds();
                                 ((MaterialTextView) findViewById(R.id.update_state)).setText(RedovaLang.t(UpdateActivity.this, "upd_files"));
                                 if (msg.getData().getBoolean("withProgress", false)) {
+                                    if (msg.getData().getLong("total", 0) > 0) {
+                                        onActualDownloadStarted();
+                                    }
                                     long total = msg.getData().getLong("total", 0);
                                     long current = msg.getData().getLong("current", 0);
                                     String filename = msg.getData().getString("filename", "");
@@ -220,6 +227,18 @@ public class UpdateActivity extends AppCompatActivity {
                         e.printStackTrace();
                     }
                     break;
+            }
+        }
+    }
+
+    private boolean downloadStarted = false;
+
+    private void onActualDownloadStarted() {
+        if (!downloadStarted) {
+            downloadStarted = true;
+            updateMusicPillUi();
+            if (musicSettingEnabled && musicPlaying) {
+                startMusic();
             }
         }
     }
@@ -278,7 +297,7 @@ public class UpdateActivity extends AppCompatActivity {
     }
 
     private void updateMusicPillUi() {
-        if (!musicSettingEnabled) {
+        if (!musicSettingEnabled || !downloadStarted) {
             btnMusicToggle.setVisibility(View.GONE);
             return;
         }

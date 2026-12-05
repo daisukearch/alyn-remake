@@ -4,6 +4,8 @@ import android.content.Context;
 import android.os.Build;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.InputDevice;
+import android.view.KeyEvent;
 import android.view.MotionEvent;
 import android.view.WindowManager;
 import android.widget.Toast;
@@ -162,6 +164,58 @@ public class SAMP extends GTASA {
             }
             getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_VISIBLE);
         }
+    }
+
+    private boolean isGamepadSource(int source) {
+        return (source & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD
+                || (source & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK;
+    }
+
+    private boolean isBlockedInputEvent(int source, int keyCode) {
+        if (keyCode == KeyEvent.KEYCODE_BACK
+                || keyCode == KeyEvent.KEYCODE_VOLUME_UP
+                || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+                || keyCode == KeyEvent.KEYCODE_POWER) {
+            return false;
+        }
+        android.content.SharedPreferences sp = getSharedPreferences("samp_settings", Context.MODE_PRIVATE);
+        if (!sp.getBoolean("game_gamepad", true) && isGamepadSource(source)) {
+            return true;
+        }
+        if (!sp.getBoolean("game_emulator", true)) {
+            boolean isMouse = (source & InputDevice.SOURCE_MOUSE) == InputDevice.SOURCE_MOUSE
+                    && (source & InputDevice.SOURCE_TOUCHSCREEN) != InputDevice.SOURCE_TOUCHSCREEN;
+            boolean isExtKeyboard = (source & InputDevice.SOURCE_KEYBOARD) == InputDevice.SOURCE_KEYBOARD
+                    && !isGamepadSource(source);
+            if (isMouse || isExtKeyboard) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    @Override
+    public boolean onGenericMotionEvent(MotionEvent event) {
+        if (isBlockedInputEvent(event.getSource(), 0)) {
+            return true;
+        }
+        return super.onGenericMotionEvent(event);
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (isBlockedInputEvent(event.getSource(), keyCode)) {
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    @Override
+    public boolean onKeyUp(int keyCode, KeyEvent event) {
+        if (isBlockedInputEvent(event.getSource(), keyCode)) {
+            return true;
+        }
+        return super.onKeyUp(keyCode, event);
     }
 
     @Override

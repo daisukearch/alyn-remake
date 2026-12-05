@@ -61,6 +61,10 @@ public final class RedovaLang {
             case "res_sub": return "Pilih resolusi layar Anda";
             case "lang_title": return "Bahasa";
             case "lang_sub": return "Pilih bahasa tampilan launcher";
+            case "gamepad_title": return "Aktifkan Gamepad";
+            case "gamepad_sub": return "Gunakan controller / gamepad eksternal di dalam game";
+            case "emulator_title": return "Aktifkan Emulator";
+            case "emulator_sub": return "Izinkan input keyboard & mouse eksternal / emulator";
             case "info_apply": return "Pengaturan ini akan diterapkan saat game dijalankan.";
             case "title_sound": return "Suara";
             case "sub_sound": return "Atur pengaturan suara di dalam game.";
@@ -120,6 +124,10 @@ public final class RedovaLang {
             case "res_sub": return "Select your screen resolution";
             case "lang_title": return "Language";
             case "lang_sub": return "Select launcher display language";
+            case "gamepad_title": return "Enable Gamepad";
+            case "gamepad_sub": return "Use external controller / gamepad in-game";
+            case "emulator_title": return "Enable Emulator";
+            case "emulator_sub": return "Allow external keyboard & mouse / emulator input";
             case "info_apply": return "These settings will be applied when the game starts.";
             case "title_sound": return "Sound";
             case "sub_sound": return "Adjust in-game sound settings.";
@@ -179,6 +187,10 @@ public final class RedovaLang {
             case "res_sub": return "اختر دقة الشاشة";
             case "lang_title": return "اللغة";
             case "lang_sub": return "اختر لغة واجهة المشغّل";
+            case "gamepad_title": return "تفعيل يد التحكم";
+            case "gamepad_sub": return "استخدام يد التحكم الخارجية داخل اللعبة";
+            case "emulator_title": return "تفعيل المحاكي";
+            case "emulator_sub": return "السماح بإدخال لوحة المفاتيح والماوس / المحاكي";
             case "info_apply": return "سيتم تطبيق هذه الإعدادات عند تشغيل اللعبة.";
             case "title_sound": return "الصوت";
             case "sub_sound": return "ضبط إعدادات الصوت داخل اللعبة.";
@@ -238,6 +250,10 @@ public final class RedovaLang {
             case "res_sub": return "Escolha a resolução da sua tela";
             case "lang_title": return "Idioma";
             case "lang_sub": return "Escolha o idioma do launcher";
+            case "gamepad_title": return "Ativar Gamepad";
+            case "gamepad_sub": return "Usar controle / gamepad externo no jogo";
+            case "emulator_title": return "Ativar Emulador";
+            case "emulator_sub": return "Permitir teclado e mouse externos / emulador";
             case "info_apply": return "Estas configurações serão aplicadas ao iniciar o jogo.";
             case "title_sound": return "Som";
             case "sub_sound": return "Ajuste as configurações de som no jogo.";
@@ -297,6 +313,10 @@ public final class RedovaLang {
             case "res_sub": return "Выберите разрешение экрана";
             case "lang_title": return "Язык";
             case "lang_sub": return "Выберите язык интерфейса лаунчера";
+            case "gamepad_title": return "Включить геймпад";
+            case "gamepad_sub": return "Использовать внешний контроллер / геймпад в игре";
+            case "emulator_title": return "Включить эмулятор";
+            case "emulator_sub": return "Разрешить внешнюю клавиатуру, мышь и эмулятор";
             case "info_apply": return "Настройки применятся при запуске игры.";
             case "title_sound": return "Звук";
             case "sub_sound": return "Настройте параметры звука в игре.";

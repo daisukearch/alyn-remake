@@ -35,12 +35,14 @@ public class MainActivity extends AppCompatActivity {
     private TextView tvNavBeranda, tvNavPengaturan, tvNavSuara, tvNavTentang, tvNavKeluar;
     private View panelPengaturan, panelSuara, panelTentang;
 
-    private ImageView swWidescreen, swMusic, swMic;
+    private ImageView swWidescreen, swMusic, swMic, swGamepad, swEmulator;
     private Spinner spResolution, spLanguage;
 
     private boolean wideScreenEnabled = true;
     private boolean musicEnabled = false;
     private boolean micEnabled = true;
+    private boolean gamepadEnabled = true;
+    private boolean emulatorEnabled = true;
     private int selectedResolutionIndex = 0;
     private int selectedLangIndex = 0;
     private boolean langSpinnerReady = false;
@@ -73,6 +75,8 @@ public class MainActivity extends AppCompatActivity {
         swWidescreen = findViewById(R.id.sw_widescreen);
         swMusic = findViewById(R.id.sw_music);
         swMic = findViewById(R.id.sw_mic);
+        swGamepad = findViewById(R.id.sw_gamepad);
+        swEmulator = findViewById(R.id.sw_emulator);
         spResolution = findViewById(R.id.sp_resolution);
         spLanguage = findViewById(R.id.sp_language);
 
@@ -134,11 +138,21 @@ public class MainActivity extends AppCompatActivity {
             micEnabled = !micEnabled;
             updateSwitches();
         });
+        swGamepad.setOnClickListener(v -> {
+            gamepadEnabled = !gamepadEnabled;
+            updateSwitches();
+        });
+        swEmulator.setOnClickListener(v -> {
+            emulatorEnabled = !emulatorEnabled;
+            updateSwitches();
+        });
 
         findViewById(R.id.btn_reset).setOnClickListener(v -> {
             wideScreenEnabled = true;
             musicEnabled = false;
             micEnabled = true;
+            gamepadEnabled = true;
+            emulatorEnabled = true;
             selectedResolutionIndex = 0;
             selectedLangIndex = 0;
             spResolution.setSelection(0);
@@ -193,6 +207,8 @@ public class MainActivity extends AppCompatActivity {
         wideScreenEnabled = prefs.getBoolean("fullscreen", true);
         musicEnabled = prefs.getBoolean("game_music", false);
         micEnabled = prefs.getBoolean("voice_chat", true);
+        gamepadEnabled = prefs.getBoolean("game_gamepad", true);
+        emulatorEnabled = prefs.getBoolean("game_emulator", true);
         selectedResolutionIndex = Math.max(0, Math.min(RESOLUTIONS.length - 1, prefs.getInt("screen_resolution_idx", 0)));
         spResolution.setSelection(selectedResolutionIndex);
         updateSwitches();
@@ -203,6 +219,8 @@ public class MainActivity extends AppCompatActivity {
                 .putBoolean("fullscreen", wideScreenEnabled)
                 .putBoolean("game_music", musicEnabled)
                 .putBoolean("voice_chat", micEnabled)
+                .putBoolean("game_gamepad", gamepadEnabled)
+                .putBoolean("game_emulator", emulatorEnabled)
                 .putInt("screen_resolution_idx", selectedResolutionIndex)
                 .putString("screen_resolution", RESOLUTIONS[selectedResolutionIndex])
                 .putString(RedovaLang.KEY_LANG, RedovaLang.LANG_CODES[selectedLangIndex])
@@ -214,6 +232,8 @@ public class MainActivity extends AppCompatActivity {
         swWidescreen.setImageResource(wideScreenEnabled ? R.drawable.rd_purple_switch_on : R.drawable.rd_purple_switch_off);
         swMusic.setImageResource(musicEnabled ? R.drawable.rd_purple_switch_on : R.drawable.rd_purple_switch_off);
         swMic.setImageResource(micEnabled ? R.drawable.rd_purple_switch_on : R.drawable.rd_purple_switch_off);
+        swGamepad.setImageResource(gamepadEnabled ? R.drawable.rd_purple_switch_on : R.drawable.rd_purple_switch_off);
+        swEmulator.setImageResource(emulatorEnabled ? R.drawable.rd_purple_switch_on : R.drawable.rd_purple_switch_off);
     }
 
     private void applyLanguage() {
@@ -232,6 +252,10 @@ public class MainActivity extends AppCompatActivity {
         ((TextView) findViewById(R.id.tv_res_sub)).setText(RedovaLang.t(lang, "res_sub"));
         ((TextView) findViewById(R.id.tv_lang_title)).setText(RedovaLang.t(lang, "lang_title"));
         ((TextView) findViewById(R.id.tv_lang_sub)).setText(RedovaLang.t(lang, "lang_sub"));
+        ((TextView) findViewById(R.id.tv_gamepad_title)).setText(RedovaLang.t(lang, "gamepad_title"));
+        ((TextView) findViewById(R.id.tv_gamepad_sub)).setText(RedovaLang.t(lang, "gamepad_sub"));
+        ((TextView) findViewById(R.id.tv_emulator_title)).setText(RedovaLang.t(lang, "emulator_title"));
+        ((TextView) findViewById(R.id.tv_emulator_sub)).setText(RedovaLang.t(lang, "emulator_sub"));
         ((TextView) findViewById(R.id.tv_info_apply)).setText(RedovaLang.t(lang, "info_apply"));
 
         ((TextView) findViewById(R.id.tv_title_sound)).setText(RedovaLang.t(lang, "title_sound"));

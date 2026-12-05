@@ -57,7 +57,25 @@ public final class RedovaUi {
         return NumberFormat.getIntegerInstance(new Locale("id", "ID")).format(megabytes) + " MB";
     }
 
-    /** True jika data game belum diunduh/diverifikasi atau ada file yang perlu diunduh. */
+    /** True jika data game belum diunduh/diverifikasi atau texdb/samp belum lengkap. */
+    public static boolean needsUpdate(Context context) {
+        SharedPreferences prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        if (prefs.getBoolean(KEY_FILES_REQUIRED, false) || !prefs.getBoolean(KEY_DATA_OK, false)) {
+            return true;
+        }
+        File base = context.getExternalFilesDir(null);
+        if (base == null) {
+            return true;
+        }
+        File sampDir = new File(base, "texdb/samp");
+        boolean hasTxt = new File(sampDir, "samp.txt").exists();
+        boolean hasToc = new File(sampDir, "samp.etc.toc").exists()
+                || new File(sampDir, "samp.pvr.toc").exists()
+                || new File(sampDir, "samp.dxt.toc").exists()
+                || new File(sampDir, "samp.unc.toc").exists();
+        return !hasTxt || !hasToc;
+    }
+
     public static boolean needsUpdate(SharedPreferences prefs) {
         return prefs.getBoolean(KEY_FILES_REQUIRED, false) || !prefs.getBoolean(KEY_DATA_OK, false);
     }
@@ -66,7 +84,7 @@ public final class RedovaUi {
     public static void startGame(Activity activity) {
         SharedPreferences prefs = activity.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         boolean offline = prefs.getBoolean(KEY_OFFLINE, false);
-        prefs.edit().putBoolean("offline_mode", offline).apply();
+        prefs.edit().putBoolean("offline_mode", offline).commit();
 
         if (!offline) {
             activity.getSharedPreferences("samp_server", Context.MODE_PRIVATE).edit()

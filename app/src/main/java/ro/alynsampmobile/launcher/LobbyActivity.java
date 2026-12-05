@@ -91,7 +91,7 @@ public class LobbyActivity extends AppCompatActivity {
     }
 
     private void refreshMainButton() {
-        boolean update = RedovaUi.needsUpdate(prefs);
+        boolean update = RedovaUi.needsUpdate(this);
         mainButton.setBackgroundResource(update ? R.drawable.rd_btn_update : R.drawable.rd_btn_main);
         mainLabel.setText(update ? RedovaLang.t(this, "lobby_update") : RedovaLang.t(this, "lobby_play"));
         mainIcon.setImageResource(update ? R.drawable.rd_ic_update : R.drawable.rd_ic_main);
@@ -114,7 +114,7 @@ public class LobbyActivity extends AppCompatActivity {
 
     private void onMain() {
         // Jika masih ada update/unduhan data, jalankan UpdateActivity terlebih dahulu
-        if (RedovaUi.needsUpdate(prefs)) {
+        if (RedovaUi.needsUpdate(this)) {
             openUpdate(false);
             return;
         }
