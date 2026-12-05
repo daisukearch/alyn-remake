@@ -294,10 +294,24 @@ public class UpdateService extends Service {
             Log.d("UpdateService", "checkGameFilesUpdate -> samp_list_url is empty");
         }
 
+        boolean hasMatchingSampGpu = false;
+        for (FileData fd : dataList) {
+            if (fd.getPath().contains("texdb/samp/")) {
+                boolean match = (fd.getGpu().equals("dxt") && Utils.GPU_TYPE == Utils.GPUType.DXT) ||
+                        (fd.getGpu().equals("pvr") && Utils.GPU_TYPE == Utils.GPUType.PVR) ||
+                        (fd.getGpu().equals("etc") && Utils.GPU_TYPE == Utils.GPUType.ETC);
+                if (match) {
+                    hasMatchingSampGpu = true;
+                    break;
+                }
+            }
+        }
+
         for (FileData fileData : dataList) {
             File forCheck = new File(getExternalFilesDir(null), fileData.getPath());
 
-            if (!fileData.getGpu().equals("all")) {
+            boolean isSampFallback = fileData.getPath().contains("texdb/samp/") && !hasMatchingSampGpu;
+            if (!fileData.getGpu().equals("all") && !isSampFallback) {
                 boolean gpuMatch = (fileData.getGpu().equals("dxt") && Utils.GPU_TYPE == Utils.GPUType.DXT) ||
                         (fileData.getGpu().equals("pvr") && Utils.GPU_TYPE == Utils.GPUType.PVR) ||
                         (fileData.getGpu().equals("etc") && Utils.GPU_TYPE == Utils.GPUType.ETC);

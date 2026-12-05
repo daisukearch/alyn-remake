@@ -39,6 +39,9 @@ public class SAMP extends GTASA {
             System.loadLibrary("ImmEmulatorJ");
         }
 
+        try {
+            System.loadLibrary("bass");
+        } catch (UnsatisfiedLinkError ignored) {}
         System.loadLibrary("GTASA");
         System.loadLibrary("Alyn_SAMPMOBILE");
 
