@@ -43,7 +43,7 @@ void init_logger(const std::string& gameDir)
 		std::string path = gameDir + "logcat/client_" + dateTime + ".log";
 
 		// Create Android (logcat) sink
-		auto android_sink = std::make_shared<spdlog::sinks::android_sink_mt>("REDOVA_ONLINE");
+		auto android_sink = std::make_shared<spdlog::sinks::android_sink_mt>("Alyn_SAMPMOBILE");
 
 		// Create file sink
 		auto max_size = 1048576 * 10; // Max file size 10MB
@@ -52,17 +52,18 @@ void init_logger(const std::string& gameDir)
 
 		// Combine both sinks
 		std::vector<spdlog::sink_ptr> sinks{android_sink, file_sink};
-		auto logger = std::make_shared<spdlog::logger>("REDOVA_ONLINE", sinks.begin(), sinks.end());
+		auto logger = std::make_shared<spdlog::logger>("Alyn_SAMPMOBILE", sinks.begin(), sinks.end());
 
 		// Set log level and pattern
 		logger->set_level(spdlog::level::info);
+		logger->flush_on(spdlog::level::info);
 		logger->set_pattern("[%d-%m-%Y %H:%M:%S] [%^%l%$] %v");
 
 		// Set as default logger
 		spdlog::set_default_logger(logger);
 	}
 	catch (const spdlog::spdlog_ex& ex) {
-		__android_log_print(ANDROID_LOG_ERROR, "REDOVA_ONLINE", "Log initialization failed: %s", ex.what());
+		__android_log_print(ANDROID_LOG_ERROR, "Alyn_SAMPMOBILE", "Log initialization failed: %s", ex.what());
 	}
 }
 
@@ -92,7 +93,7 @@ void Client::initialize(const std::string& gameDir, bool offlineMode)
 
 	init_logger(gameDir);
 
-	spdlog::info("Initializing REDOVA_ONLINE client...");
+	spdlog::info("Initializing Alyn_SAMPMOBILE client...");
 
 	java_vm = g_vm;
 	game_dir = gameDir;
@@ -211,7 +212,12 @@ void Client::process()
 			pGame->AddToLocalMoney(100000000);
 			pGame->GetCamera()->Restore();
 			pGame->GetCamera()->SetBehindPlayer();
-			pGame->FindPlayerPed()->SetModelIndex(271);
+			pGame->RequestModel(271);
+			pGame->RequestModel(411);
+			pGame->LoadRequestedModels();
+			if (pGame->IsModelLoaded(271)) {
+				pGame->FindPlayerPed()->SetModelIndex(271);
+			}
 			pGame->FindPlayerPed()->SetHealth(1000.0f);
 			pGame->FindPlayerPed()->SetArmour(1000.0f);
 
@@ -219,15 +225,14 @@ void Client::process()
 			mat.pos = {2090.6255, 1164.5679, 11.6484};
 			pGame->FindPlayerPed()->m_ped->SetMatrix((sa::CMatrix&) mat);
 			pGame->FindPlayerPed()->SetTargetRotation(72.8293);
-			pGame->NewVehicle(411, mat.pos.x, mat.pos.y + 5.0f, mat.pos.z, 0.0f, false);
+			if (pGame->IsModelLoaded(411)) {
+				pGame->NewVehicle(411, mat.pos.x, mat.pos.y + 5.0f, mat.pos.z, 0.0f, false);
+			}
 
-			bool* bInitWidgets = g_saSym->GetSymbol<bool*>("_ZZ20Menu_SwitchOffToGamevE12bInitWidgets");
-			if (bInitWidgets && !*bInitWidgets) {
-				spdlog::info("Widgets not inited, calling Menu_SwitchOffToGame");
+			if (!g_saSym->GetSymbol("_ZZ20Menu_SwitchOffToGamevE12bInitWidgets")) {
+				spdlog::info("Widgets not inited");
 				Memory::callFunction("_Z20Menu_SwitchOffToGamev");
 			}
-			pGame->DisplayHUD(true);
-			pGame->FindPlayerPed()->TogglePlayerControllable(true);
 		}
 
 		gameInited = true;
@@ -275,7 +280,7 @@ void Client::initializeUI()
 
 jint JNI_OnLoad(JavaVM* vm, [[maybe_unused]] void* reserved)
 {
-	__android_log_print(ANDROID_LOG_INFO, "REDOVA_ONLINE", "REDOVA_ONLINE library loaded! Build time: " __DATE__ " " __TIME__);
+	__android_log_print(ANDROID_LOG_INFO, "Alyn_SAMPMOBILE", "Alyn_SAMPMOBILE library loaded! Build time: " __DATE__ " " __TIME__);
 
 	JNIEnv* env;
 	if (vm->GetEnv((void**) &env, JNI_VERSION_1_6) != JNI_OK) {

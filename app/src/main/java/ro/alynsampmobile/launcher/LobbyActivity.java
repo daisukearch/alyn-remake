@@ -159,14 +159,29 @@ public class LobbyActivity extends AppCompatActivity {
     }
 
     private void showCrashDialog() {
-        new AlertDialog.Builder(this)
-                .setTitle("Game berhenti tiba-tiba")
-                .setMessage("Game sebelumnya tidak ditutup dengan normal. Biasanya penyebabnya file game belum lengkap atau rusak. Periksa dan perbaiki file sekarang?")
-                .setPositiveButton("Periksa file", (dialog, which) -> {
-                    prefs.edit().putBoolean(RedovaUi.KEY_DATA_OK, false).apply();
-                    openUpdate(true);
-                })
-                .setNegativeButton("Nanti", null)
-                .show();
+        android.app.Dialog dialog = new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        dialog.setContentView(R.layout.dialog_warning);
+        dialog.setCancelable(true);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+            dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+            dialog.getWindow().setDimAmount(0.75f);
+        }
+        TextView tvTitle = dialog.findViewById(R.id.tv_warn_title);
+        TextView tvMsg = dialog.findViewById(R.id.tv_warn_message);
+        TextView btnOk = dialog.findViewById(R.id.btn_warn_ok);
+        TextView btnCancel = dialog.findViewById(R.id.btn_warn_cancel);
+        tvTitle.setText("PERINGATAN");
+        tvMsg.setText("Game sebelumnya tidak ditutup dengan normal. Biasanya penyebabnya file game belum lengkap atau rusak. Periksa dan perbaiki file sekarang?");
+        btnOk.setText("PERIKSA FILE");
+        btnCancel.setText("NANTI");
+        btnOk.setOnClickListener(v -> {
+            dialog.dismiss();
+            prefs.edit().putBoolean(RedovaUi.KEY_DATA_OK, false).apply();
+            openUpdate(true);
+        });
+        btnCancel.setOnClickListener(v -> dialog.dismiss());
+        dialog.show();
     }
 }
