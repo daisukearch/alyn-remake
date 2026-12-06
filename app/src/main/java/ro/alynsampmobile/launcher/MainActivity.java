@@ -43,7 +43,7 @@ public class MainActivity extends AppCompatActivity {
     private boolean micEnabled = true;
     private boolean gamepadEnabled = true;
     private boolean emulatorEnabled = true;
-    private int selectedResolutionIndex = 0;
+    private int selectedResolutionIndex = 3;
     private int selectedLangIndex = 0;
     private boolean langSpinnerReady = false;
 
@@ -153,9 +153,9 @@ public class MainActivity extends AppCompatActivity {
             micEnabled = true;
             gamepadEnabled = true;
             emulatorEnabled = true;
-            selectedResolutionIndex = 0;
+            selectedResolutionIndex = 3;
             selectedLangIndex = 0;
-            spResolution.setSelection(0);
+            spResolution.setSelection(3);
             spLanguage.setSelection(0);
             updateSwitches();
             saveToPrefs();
@@ -209,7 +209,7 @@ public class MainActivity extends AppCompatActivity {
         micEnabled = prefs.getBoolean("voice_chat", true);
         gamepadEnabled = prefs.getBoolean("game_gamepad", true);
         emulatorEnabled = prefs.getBoolean("game_emulator", true);
-        selectedResolutionIndex = Math.max(0, Math.min(RESOLUTIONS.length - 1, prefs.getInt("screen_resolution_idx", 0)));
+        selectedResolutionIndex = Math.max(0, Math.min(RESOLUTIONS.length - 1, prefs.getInt("screen_resolution_idx", 3)));
         spResolution.setSelection(selectedResolutionIndex);
         updateSwitches();
     }

@@ -24,6 +24,8 @@ public class SAMP extends GTASA {
     private static final String TAG = "SAMP";
 
     public UI ui;
+    private int fixedWidth = 0;
+    private int fixedHeight = 0;
 
     private native void initializeSAMP(UI ui, String gameDir, boolean isOffline);
 
@@ -99,15 +101,40 @@ public class SAMP extends GTASA {
 
         loadLibraries();
 
-        // Terapkan resolusi layar sebelum SurfaceView dibuat
-        int resIdx = getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getInt("screen_resolution_idx", 0);
+        // Mode Wide Screen ON = layar penuh, OFF = tidak penuh (diterapkan sebelum SurfaceView dibuat)
+        boolean wideScreen = getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getBoolean("fullscreen", true);
+        if (wideScreen) {
+            getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            if (Build.VERSION.SDK_INT >= 30) {
+                getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+            } else if (Build.VERSION.SDK_INT >= 28) {
+                getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+            }
+        } else {
+            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+            if (Build.VERSION.SDK_INT >= 28) {
+                getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER;
+            }
+            getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_VISIBLE);
+        }
+
+        // Terapkan resolusi layar sebelum SurfaceView dibuat (default: Native = 3)
+        int resIdx = getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getInt("screen_resolution_idx", 3);
         if (resIdx == 0) {
+            fixedWidth = 1920;
+            fixedHeight = 1080;
             setFixedSize(1920, 1080);
         } else if (resIdx == 1) {
+            fixedWidth = 1600;
+            fixedHeight = 900;
             setFixedSize(1600, 900);
         } else if (resIdx == 2) {
+            fixedWidth = 1280;
+            fixedHeight = 720;
             setFixedSize(1280, 720);
         } else {
+            fixedWidth = 0;
+            fixedHeight = 0;
             setFixedSize(0, 0);
         }
 
@@ -148,22 +175,7 @@ public class SAMP extends GTASA {
             Log.e(TAG, Objects.requireNonNull(e.getMessage()));
         }
 
-        // Mode Wide Screen ON = layar penuh, OFF = tidak penuh (menghormati notch & bar sistem)
-        boolean wideScreen = getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getBoolean("fullscreen", true);
-        if (wideScreen) {
-            getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            if (Build.VERSION.SDK_INT >= 30) {
-                getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
-            } else if (Build.VERSION.SDK_INT >= 28) {
-                getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
-            }
-        } else {
-            getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-            if (Build.VERSION.SDK_INT >= 28) {
-                getWindow().getAttributes().layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER;
-            }
-            getWindow().getDecorView().setSystemUiVisibility(android.view.View.SYSTEM_UI_FLAG_VISIBLE);
-        }
+
     }
 
     private boolean isGamepadSource(int source) {
@@ -235,21 +247,34 @@ public class SAMP extends GTASA {
         int x1 = 0, y1 = 0, x2 = 0, y2 = 0, x3 = 0, y3 = 0, x4 = 0, y4 = 0;
         int numEvents = event.getPointerCount();
 
+        float scaleX = 1.0f;
+        float scaleY = 1.0f;
+        if (fixedWidth > 0 && fixedHeight > 0 && GetMainView() != null) {
+            int vw = GetMainView().getWidth();
+            int vh = GetMainView().getHeight();
+            if (vw > 0 && vh > 0) {
+                scaleX = (float) fixedWidth / (float) vw;
+                scaleY = (float) fixedHeight / (float) vh;
+            }
+        }
+
         for (int i = 0; i < numEvents; i++) {
             int pointerId = event.getPointerId(i);
+            int tx = (int) (event.getX(i) * scaleX);
+            int ty = (int) (event.getY(i) * scaleY);
 
             if (pointerId == 0) {
-                x1 = (int) event.getX(i);
-                y1 = (int) event.getY(i);
+                x1 = tx;
+                y1 = ty;
             } else if (pointerId == 1) {
-                x2 = (int) event.getX(i);
-                y2 = (int) event.getY(i);
+                x2 = tx;
+                y2 = ty;
             } else if (pointerId == 2) {
-                x3 = (int) event.getX(i);
-                y3 = (int) event.getY(i);
+                x3 = tx;
+                y3 = ty;
             } else if (pointerId == 3) {
-                x4 = (int) event.getX(i);
-                y4 = (int) event.getY(i);
+                x4 = tx;
+                y4 = ty;
             }
         }
 

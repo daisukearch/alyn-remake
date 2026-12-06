@@ -16,10 +16,10 @@ public class LoadingScreen {
     public LoadingScreen(Activity activity) {
         layout = (ConstraintLayout) activity.getLayoutInflater().inflate(R.layout.activity_game_loadingscreen, null);
         activity.addContentView(layout, new ConstraintLayout.LayoutParams(-1, -1));
-        show(false);
+        show(true);
     }
 
     public void show(boolean z) {
-        layout.setVisibility(View.GONE);
+        layout.setVisibility(z ? View.VISIBLE : View.GONE);
     }
 }

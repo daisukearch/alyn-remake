@@ -73,7 +73,7 @@ public class UI implements ButtonPanel.Listener, Voice.Listener, Dialog.Listener
         scoreboard = new Scoreboard(samp, this);
         keyboard = new Keyboard(samp, this);
         wantedLevel = new WantedLevel(samp);
-        new Copyright(samp);
+        // new Copyright(samp);
 
         if (samp.getSharedPreferences("samp_settings", Context.MODE_PRIVATE).getInt("game_version", 0) == 0) {
             showLoadingScreen(true);
