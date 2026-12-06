@@ -375,5 +375,7 @@ public class SAMP extends GTASA {
         Log.i(TAG, "**** onDestroy");
         getSharedPreferences("samp_settings", Context.MODE_PRIVATE).edit().putBoolean("game_running", false).commit();
         super.onDestroy();
+        android.os.Process.killProcess(android.os.Process.myPid());
+        System.exit(0);
     }
 }

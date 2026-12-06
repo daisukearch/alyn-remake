@@ -221,10 +221,13 @@ void Client::process()
 			pGame->FindPlayerPed()->SetTargetRotation(72.8293);
 			pGame->NewVehicle(411, mat.pos.x, mat.pos.y + 5.0f, mat.pos.z, 0.0f, false);
 
-			if (!g_saSym->GetSymbol("_ZZ20Menu_SwitchOffToGamevE12bInitWidgets")) {
-				spdlog::info("Widgets not inited");
+			bool* bInitWidgets = g_saSym->GetSymbol<bool*>("_ZZ20Menu_SwitchOffToGamevE12bInitWidgets");
+			if (bInitWidgets && !*bInitWidgets) {
+				spdlog::info("Widgets not inited, calling Menu_SwitchOffToGame");
 				Memory::callFunction("_Z20Menu_SwitchOffToGamev");
 			}
+			pGame->DisplayHUD(true);
+			pGame->FindPlayerPed()->TogglePlayerControllable(true);
 		}
 
 		gameInited = true;

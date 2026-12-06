@@ -20,6 +20,6 @@ public class LoadingScreen {
     }
 
     public void show(boolean z) {
-        layout.setVisibility(z ? View.VISIBLE : View.GONE);
+        layout.setVisibility(View.GONE);
     }
 }

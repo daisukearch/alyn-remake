@@ -507,8 +507,9 @@ bool CLocalPlayer::Spawn()
 
 	spdlog::info("Spawn localplayer");
 
-	if (!g_saSym->GetSymbol("_ZZ20Menu_SwitchOffToGamevE12bInitWidgets")) {
-		spdlog::info("Widgets not inited");
+	bool* bInitWidgets = g_saSym->GetSymbol<bool*>("_ZZ20Menu_SwitchOffToGamevE12bInitWidgets");
+	if (bInitWidgets && !*bInitWidgets) {
+		spdlog::info("Widgets not inited, calling Menu_SwitchOffToGame");
 		Memory::callFunction("_Z20Menu_SwitchOffToGamev");
 	}
 
