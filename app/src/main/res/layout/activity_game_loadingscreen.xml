@@ -4,45 +4,40 @@
     android:id="@+id/layout_loadingscreen"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#0B0617">
+    android:background="#000000"
+    android:clickable="false"
+    android:focusable="false">
 
     <ImageView
+        android:id="@+id/loading_bg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:contentDescription="@null"
         android:scaleType="centerCrop"
-        android:src="@drawable/rd_bg_lobby" />
+        android:src="@drawable/rd_bg_loading" />
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:background="#660B0617" />
-
-    <ImageView
-        android:id="@+id/loading_logo"
-        android:layout_width="@dimen/_125sdp"
-        android:layout_height="@dimen/_125sdp"
-        android:contentDescription="@null"
-        android:scaleType="fitCenter"
-        android:src="@drawable/rd_logo"
+    <FrameLayout
+        android:layout_width="@dimen/_38sdp"
+        android:layout_height="@dimen/_38sdp"
+        android:layout_marginEnd="@dimen/_14sdp"
+        android:layout_marginBottom="@dimen/_14sdp"
+        android:background="@drawable/rd_ring_bg"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.38" />
+        app:layout_constraintEnd_toEndOf="parent">
 
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/loading_bar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_14sdp"
-        android:indeterminate="true"
-        app:indicatorColor="#A855F7"
-        app:indicatorSize="@dimen/_34sdp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/loading_logo"
-        app:trackColor="#33FFFFFF"
-        app:trackThickness="@dimen/_3sdp" />
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/loading_bar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:indeterminate="true"
+            app:indicatorColor="#FFFFFF"
+            app:indicatorInset="0dp"
+            app:indicatorSize="@dimen/_32sdp"
+            app:trackColor="#59FFFFFF"
+            app:trackThickness="@dimen/_2sdp" />
+    </FrameLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
