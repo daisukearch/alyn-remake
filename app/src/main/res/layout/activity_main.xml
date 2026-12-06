@@ -448,7 +448,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/_8sdp"
-                                android:background="@drawable/rd_settings_item_bg"
+                                android:background="@drawable/rd_settings_row_bg"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
                                 android:paddingStart="@dimen/_12sdp"
@@ -460,7 +460,7 @@
                                     android:layout_width="@dimen/_18sdp"
                                     android:layout_height="@dimen/_18sdp"
                                     android:contentDescription="@null"
-                                    android:src="@drawable/rd_ic_fullscreen" />
+                                    android:src="@drawable/rd_ic_gamepad" />
 
                                 <LinearLayout
                                     android:layout_width="0dp"
@@ -502,7 +502,7 @@
                                 android:layout_width="match_parent"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="@dimen/_8sdp"
-                                android:background="@drawable/rd_settings_item_bg"
+                                android:background="@drawable/rd_settings_row_bg"
                                 android:gravity="center_vertical"
                                 android:orientation="horizontal"
                                 android:paddingStart="@dimen/_12sdp"
@@ -514,7 +514,7 @@
                                     android:layout_width="@dimen/_18sdp"
                                     android:layout_height="@dimen/_18sdp"
                                     android:contentDescription="@null"
-                                    android:src="@drawable/rd_ic_resolution" />
+                                    android:src="@drawable/rd_ic_emulator" />
 
                                 <LinearLayout
                                     android:layout_width="0dp"
