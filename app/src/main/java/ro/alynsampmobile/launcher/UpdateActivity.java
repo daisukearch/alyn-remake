@@ -211,18 +211,36 @@ public class UpdateActivity extends AppCompatActivity {
                 case 9:
                     stopMusic();
                     try {
-                        new AlertDialog.Builder(UpdateActivity.this)
-                                .setTitle("Pembaruan")
-                                .setMessage("Sebagian file belum berhasil diunduh. File yang sudah selesai atau setengah jalan tetap tersimpan, jadi unduhan dilanjutkan dari sisanya. Periksa koneksi lalu coba lagi.")
-                                .setPositiveButton("Coba lagi", (dialog, which) -> {
-                                    Intent retry = new Intent(UpdateActivity.this, UpdateActivity.class);
-                                    retry.putExtra("mode", UpdateMode.GameUpdate.name());
-                                    retry.putExtra("repair", getIntent().getBooleanExtra("repair", false));
-                                    startActivity(retry);
-                                    finish();
-                                })
-                                .setNegativeButton("Kembali", (dialog, which) -> finish())
-                                .setCancelable(false).show();
+                        android.app.Dialog dialog = new android.app.Dialog(UpdateActivity.this);
+                        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+                        dialog.setContentView(R.layout.dialog_warning);
+                        dialog.setCancelable(false);
+                        if (dialog.getWindow() != null) {
+                            dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+                            dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                            dialog.getWindow().setDimAmount(0.75f);
+                        }
+                        TextView tvTitle = dialog.findViewById(R.id.tv_warn_title);
+                        TextView tvMsg = dialog.findViewById(R.id.tv_warn_message);
+                        TextView btnOk = dialog.findViewById(R.id.btn_warn_ok);
+                        TextView btnCancel = dialog.findViewById(R.id.btn_warn_cancel);
+                        tvTitle.setText("PEMBARUAN");
+                        tvMsg.setText("Sebagian file belum berhasil diunduh. File yang sudah selesai atau setengah jalan tetap tersimpan, jadi unduhan dilanjutkan dari sisanya. Periksa koneksi lalu coba lagi.");
+                        btnOk.setText("COBA LAGI");
+                        btnCancel.setText("KEMBALI");
+                        btnOk.setOnClickListener(v -> {
+                            dialog.dismiss();
+                            Intent retry = new Intent(UpdateActivity.this, UpdateActivity.class);
+                            retry.putExtra("mode", UpdateMode.GameUpdate.name());
+                            retry.putExtra("repair", getIntent().getBooleanExtra("repair", false));
+                            startActivity(retry);
+                            finish();
+                        });
+                        btnCancel.setOnClickListener(v -> {
+                            dialog.dismiss();
+                            finish();
+                        });
+                        dialog.show();
                     } catch (Exception e) {
                         e.printStackTrace();
                     }

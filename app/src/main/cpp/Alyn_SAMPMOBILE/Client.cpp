@@ -72,6 +72,7 @@ void* startGame(void*)
 	while (*g_saSym->GetSymbol<uint32_t*>("gGameState") != 7) {
 		usleep(500);
 	}
+	usleep(150000);
 
 	pGame->StartGame();
 
@@ -229,13 +230,27 @@ void Client::process()
 				pGame->NewVehicle(411, mat.pos.x, mat.pos.y + 5.0f, mat.pos.z, 0.0f, false);
 			}
 
-			if (!g_saSym->GetSymbol("_ZZ20Menu_SwitchOffToGamevE12bInitWidgets")) {
-				spdlog::info("Widgets not inited");
-				Memory::callFunction("_Z20Menu_SwitchOffToGamev");
-			}
+			pGame->DisplayHUD(true);
 		}
 
 		gameInited = true;
+	}
+
+	if (offline_mode && gameInited) {
+		static int offlineWidgetFrames = 0;
+		static bool offlineWidgetsDone = false;
+		if (!offlineWidgetsDone) {
+			offlineWidgetFrames++;
+			if (offlineWidgetFrames >= 10) {
+				offlineWidgetsDone = true;
+				spdlog::info("Initializing offline touch widgets on main game thread...");
+				Memory::callFunction("_Z20Menu_SwitchOffToGamev");
+				pGame->DisplayHUD(true);
+				if (pGame->FindPlayerPed()) {
+					pGame->FindPlayerPed()->TogglePlayerControllable(true);
+				}
+			}
+		}
 	}
 
 	if (!netgameInited && !offline_mode) {

@@ -144,14 +144,34 @@ public class SplashActivity extends AppCompatActivity implements GLSurfaceView.R
 
     private void startApp() {
         if (!Utils.isOnline(this)) {
-            new AlertDialog.Builder(this)
-                    .setTitle("Tidak ada koneksi internet")
-                    .setMessage("Sambungkan ke internet untuk memeriksa data game, atau lanjut tanpa pemeriksaan.")
-                    .setPositiveButton("Coba lagi", (dialog, which) -> {
-                        dialog.dismiss();
-                        startApp();
-                    }).setNegativeButton("Lanjut", (dialog, which) -> startMain())
-                    .setCancelable(false).show();
+            android.app.Dialog dialog = new android.app.Dialog(this);
+            dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+            dialog.setContentView(R.layout.dialog_warning);
+            dialog.setCancelable(false);
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT));
+                dialog.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                dialog.getWindow().setDimAmount(0.75f);
+            }
+            android.widget.TextView tvTitle = dialog.findViewById(R.id.tv_warn_title);
+            android.widget.TextView tvMsg = dialog.findViewById(R.id.tv_warn_message);
+            android.widget.TextView btnOk = dialog.findViewById(R.id.btn_warn_ok);
+            android.widget.TextView btnCancel = dialog.findViewById(R.id.btn_warn_cancel);
+            tvTitle.setText("TIDAK ADA KONEKSI INTERNET");
+            tvMsg.setText("Sambungkan ke internet untuk memeriksa data game, atau lanjut tanpa pemeriksaan.");
+            btnOk.setText("LANJUT");
+            btnCancel.setText("COBA LAGI");
+            btnCancel.setBackgroundResource(R.drawable.rd_warning_btn_ok);
+            btnCancel.setTextColor(android.graphics.Color.WHITE);
+            btnOk.setOnClickListener(v -> {
+                dialog.dismiss();
+                startMain();
+            });
+            btnCancel.setOnClickListener(v -> {
+                dialog.dismiss();
+                startApp();
+            });
+            dialog.show();
             return;
         }
 
